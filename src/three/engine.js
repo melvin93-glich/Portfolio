@@ -13,6 +13,8 @@ import { createAboutPlaza } from './scenes/aboutPlaza.js';
 import { createProjectUniverse } from './scenes/projectUniverse.js';
 import { createJourneyCorridor } from './scenes/journeyCorridor.js';
 import { createNeuralNetwork } from './scenes/neuralNetwork.js';
+import { createAchievementsPlaza } from './scenes/achievementsPlaza.js';
+import { createContactBeam } from './scenes/contactBeam.js';
 import { setCursorContextLabel } from '../fx/text.js';
 
 export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroComplete }) {
@@ -115,6 +117,12 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     towerAnchors: cityScene.towerAnchors,
   });
   scene.add(neuralNetwork.group);
+
+  const achievementsPlaza = createAchievementsPlaza();
+  scene.add(achievementsPlaza.group);
+
+  const contactBeam = createContactBeam();
+  scene.add(contactBeam.group);
 
   const rig = new CameraRig(camera);
   const debug = createDebugOverlay();
@@ -246,10 +254,12 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
 
     rig.update(dt, quality.pointerEffects);
 
-    // Scene 00 boot progress + City -> About fog & light easing
+    // Scene 00 boot progress + fog & light easing across the journey
     const bootProgress = rig.introComplete ? 1 : Math.min(1, rig.introElapsed / 2.2);
     const aboutEase = THREE.MathUtils.smoothstep(rig.currentT, 0.08, 0.24);
-    scene.fog.density = THREE.MathUtils.lerp(0.016, 0.0105, aboutEase);
+    const endingEase = THREE.MathUtils.smoothstep(rig.currentT, 0.84, 1.0);
+    const baseFog = THREE.MathUtils.lerp(0.016, 0.0105, aboutEase);
+    scene.fog.density = THREE.MathUtils.lerp(baseFog, 0.0042, endingEase);
     originLight.intensity = THREE.MathUtils.lerp(18, 9, aboutEase);
 
     const neuralMorph = THREE.MathUtils.smoothstep(rig.currentT, 0.52, 0.72);
@@ -259,6 +269,8 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     projectUniverse.update(elapsed);
     journeyCorridor.update(elapsed);
     neuralNetwork.update(elapsed, neuralMorph);
+    achievementsPlaza.update(elapsed);
+    contactBeam.update(elapsed);
 
     if (rig.introComplete && !introNotified) {
       introNotified = true;
@@ -301,6 +313,8 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     projectUniverse.dispose();
     journeyCorridor.dispose();
     neuralNetwork.dispose();
+    achievementsPlaza.dispose();
+    contactBeam.dispose();
     renderer.dispose();
   }
 
