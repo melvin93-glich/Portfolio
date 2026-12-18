@@ -13,8 +13,21 @@
   const $ = (s, p = document) => p.querySelector(s);
   const $$ = (s, p = document) => [...p.querySelectorAll(s)];
 
+  /* --- Theme token helpers --- */
+  function getThemeColor(token, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    return val || fallback;
+  }
+
+  function syncFaviconTheme() {
+    const favicon = document.querySelector('link[rel="icon"]');
+    if (!favicon) return;
+    const accent = encodeURIComponent(getThemeColor('--orange', '#F04E23'));
+    favicon.href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='${accent}'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='32' fill='%23fff'>MJ</text></svg>`;
+  }
+
   /* ==========================================
-     PRELOADER
+     PRELOADER (tracks real loading progress)
      ========================================== */
   const preloader = $('#preloader');
   const counterEl = $('.preloader-counter');
@@ -22,22 +35,58 @@
 
   function runPreloader() {
     return new Promise(resolve => {
-      let count = 0;
-      const duration = 1800;
-      const start = performance.now();
+      if (prefersReduced) {
+        counterEl.textContent = '100';
+        resolve();
+        return;
+      }
 
-      function tick(now) {
-        const elapsed = now - start;
-        const progress = Math.min(elapsed / duration, 1);
-        // Ease out expo for counter
-        const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-        count = Math.round(eased * 100);
-        counterEl.textContent = count;
-        if (progress < 1) {
-          requestAnimationFrame(tick);
-        } else {
-          // Curtain up
+      let completedSteps = 1; // DOM parsed
+      const totalSteps = 4;
+      let targetProgress = (completedSteps / totalSteps) * 100;
+      let displayProgress = 0;
+      let allReady = false;
+
+      const markStep = () => {
+        completedSteps = Math.min(completedSteps + 1, totalSteps);
+        targetProgress = (completedSteps / totalSteps) * 100;
+        if (completedSteps >= totalSteps) allReady = true;
+      };
+
+      // Step 2: Fonts ready
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(markStep, markStep);
+      } else {
+        markStep();
+      }
+
+      // Step 3: Eager hero portrait decoded
+      const heroImg = $('.hero-portrait-img');
+      if (heroImg && !heroImg.complete) {
+        heroImg.addEventListener('load', markStep, { once: true });
+        heroImg.addEventListener('error', markStep, { once: true });
+      } else {
+        markStep();
+      }
+
+      // Step 4: Window load complete
+      if (document.readyState === 'complete') {
+        markStep();
+      } else {
+        window.addEventListener('load', markStep, { once: true });
+      }
+
+      function tick() {
+        displayProgress += (targetProgress - displayProgress) * 0.14;
+        if (allReady && targetProgress - displayProgress < 0.6) {
+          displayProgress = 100;
+        }
+        counterEl.textContent = Math.round(displayProgress);
+
+        if (displayProgress >= 100 && allReady) {
           gsap.to(curtain, { height: '100%', duration: .7, ease: 'power3.inOut', onComplete: resolve });
+        } else {
+          requestAnimationFrame(tick);
         }
       }
       requestAnimationFrame(tick);
@@ -45,7 +94,7 @@
   }
 
   /* ==========================================
-     LENIS SMOOTH SCROLL
+     LENIS SMOOTH SCROLL (single gsap.ticker driver)
      ========================================== */
   let lenis;
   function initLenis() {
@@ -55,13 +104,8 @@
       easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
 
-    // Sync GSAP ScrollTrigger
+    // Single driver: GSAP ticker steps Lenis and syncs ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(time => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -89,8 +133,44 @@
 
   function initCursor() {
     if (prefersReduced || window.matchMedia('(pointer: coarse)').matches) return;
+    let cursorRafId = null;
+
+    function animateCursor() {
+      dotX += (mouseX - dotX) * 0.9;
+      dotY += (mouseY - dotY) * 0.9;
+      ringX += (mouseX - ringX) * 0.15;
+      ringY += (mouseY - ringY) * 0.15;
+
+      const settled =
+        Math.abs(mouseX - dotX) < 0.05 &&
+        Math.abs(mouseY - dotY) < 0.05 &&
+        Math.abs(mouseX - ringX) < 0.05 &&
+        Math.abs(mouseY - ringY) < 0.05;
+
+      if (settled) {
+        dotX = mouseX; dotY = mouseY;
+        ringX = mouseX; ringY = mouseY;
+      }
+
+      dot.style.left = dotX + 'px';
+      dot.style.top = dotY + 'px';
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      label.style.left = mouseX + 'px';
+      label.style.top = (mouseY - 30) + 'px';
+
+      if (settled) {
+        cursorRafId = null;
+      } else {
+        cursorRafId = requestAnimationFrame(animateCursor);
+      }
+    }
+
     document.addEventListener('mousemove', e => {
       mouseX = e.clientX; mouseY = e.clientY;
+      if (!cursorRafId) {
+        cursorRafId = requestAnimationFrame(animateCursor);
+      }
     }, { passive: true });
 
     // Magnetic elements
@@ -98,7 +178,7 @@
     magnetics.forEach(el => {
       el.addEventListener('mouseenter', () => {
         ring.style.width = '52px'; ring.style.height = '52px';
-        ring.style.borderColor = '#F04E23';
+        ring.style.borderColor = getThemeColor('--orange', '#F04E23');
       });
       el.addEventListener('mouseleave', () => {
         ring.style.width = ''; ring.style.height = '';
@@ -121,21 +201,6 @@
         ring.style.opacity = '';
       });
     });
-
-    function animateCursor() {
-      dotX += (mouseX - dotX) * 0.9;
-      dotY += (mouseY - dotY) * 0.9;
-      ringX += (mouseX - ringX) * 0.15;
-      ringY += (mouseY - ringY) * 0.15;
-      dot.style.left = dotX + 'px';
-      dot.style.top = dotY + 'px';
-      ring.style.left = ringX + 'px';
-      ring.style.top = ringY + 'px';
-      label.style.left = mouseX + 'px';
-      label.style.top = (mouseY - 30) + 'px';
-      requestAnimationFrame(animateCursor);
-    }
-    animateCursor();
   }
 
   /* ==========================================
@@ -256,6 +321,10 @@
       const suffix = el.dataset.suffix || '';
       const numEl = el.querySelector('.stat-number, .big-stat-number');
       if (!numEl) return;
+      if (prefersReduced) {
+        numEl.textContent = target + suffix;
+        return;
+      }
       ScrollTrigger.create({
         trigger: el,
         start: 'top 85%',
@@ -338,6 +407,9 @@
      INIT ALL
      ========================================== */
   async function init() {
+    // Sync favicon from CSS theme token
+    syncFaviconTheme();
+
     // Register GSAP plugins
     gsap.registerPlugin(ScrollTrigger);
 

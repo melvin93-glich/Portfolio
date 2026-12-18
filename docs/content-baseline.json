@@ -1,0 +1,281 @@
+{
+  "title": "Melvin Jessan — AI & ML Engineer / Full-Stack Developer",
+  "description": "AI & ML engineer and full-stack developer from Coimbatore building intelligent products that feel simple, sharp, and useful.",
+  "hero": {
+    "eyebrow": "AI & ML Engineer — Full-Stack Developer",
+    "tagline": "I build AI-powered products that feel simple, sharp, and genuinely useful.",
+    "featureName": "✳",
+    "featureTag": "/ AI · ML",
+    "title": "MELVIN Melvin Jessan",
+    "status": "",
+    "tickerWords": []
+  },
+  "about": {
+    "lead": "",
+    "stats": []
+  },
+  "work": {
+    "count": 8,
+    "projects": [
+      {
+        "slug": "aira",
+        "title": "AIRA",
+        "subtitle": "AI Railway Assistant",
+        "desc": "An AI-powered railway enquiry and complaint platform that turns passenger support into a conversation. Built with Python, Flask, and BERT, it handles chatbot interactions, SMS notifications, and web-scraped train data in one seamless flow.",
+        "tags": [
+          "Python",
+          "Flask",
+          "BERT",
+          "SMS",
+          "Web Scraping"
+        ],
+        "link": "https://github.com/melvin93-glich/AIRA-Your-AI-RAILWAY-ASSISTANT"
+      },
+      {
+        "slug": "skillgap",
+        "title": "AI Skill Gap",
+        "subtitle": "Job Recommendation System",
+        "desc": "Maps a candidate's skills against industry demand and charts the fastest path to the job they want. Features resume parsing, NLP-based skill extraction, job-matching algorithms, and personalized learning recommendations through an interactive dashboard.",
+        "tags": [
+          "Python",
+          "FastAPI",
+          "NLP",
+          "React",
+          "Machine Learning"
+        ],
+        "link": "https://github.com/melvin93-glich/AI-Skill-Gap-Analysis-Job-Recommendation-System"
+      },
+      {
+        "slug": "smartstudy",
+        "title": "SmartStudy",
+        "subtitle": "Exam Prep Assistant",
+        "desc": "An AI study companion that evaluates exam readiness with OCR-checked answers and performance analytics. Built responsive frontend pages with authentication and exam modules powered by OpenCV and Groq LLM.",
+        "tags": [
+          "Python",
+          "OCR",
+          "OpenCV",
+          "Groq LLM",
+          "HTML/CSS/JS"
+        ],
+        "link": "https://github.com/melvin93-glich/SmartStudy-Assist"
+      },
+      {
+        "slug": "music",
+        "title": "93Music",
+        "subtitle": "Music Streaming & Live Radio",
+        "desc": "A full-stack music platform for discovering tracks, previewing, purchasing, and building a personal library. Integrated secure JWT auth, purchase workflows, playback controls, and MongoDB-backed data management.",
+        "tags": [
+          "React",
+          "Node.js",
+          "Express",
+          "MongoDB",
+          "JWT"
+        ],
+        "link": "https://github.com/melvin93-glich/93Music"
+      },
+      {
+        "slug": "foundit",
+        "title": "FoundIt",
+        "subtitle": "AI Lost & Found Matching",
+        "desc": "A full-stack civic utility that uses computer vision, natural language processing, vector embeddings, and multi-agent workflow orchestration to automatically identify and match lost and found items.",
+        "tags": [
+          "Computer Vision",
+          "NLP",
+          "Vector Embeddings",
+          "Multi-Agent",
+          "Full-Stack"
+        ],
+        "link": "https://github.com/melvin93-glich/FoundIt-AI-Powered-Lost-Found-Matching-Platform-"
+      },
+      {
+        "slug": "sentinel",
+        "title": "Sentinel-API",
+        "subtitle": "AI API Security Gateway",
+        "desc": "An AI-assisted API security gateway that monitors traffic in real time, detects abnormal behavior, applies adaptive rate limiting, and identifies threats through honeypots and behavioral analysis. An agentic security analyst investigates and explains each incident.",
+        "tags": [
+          "API Security",
+          "Anomaly Detection",
+          "Honeypots",
+          "Agentic AI",
+          "Rate Limiting"
+        ],
+        "link": "https://github.com/melvin93-glich/Sentinel-API"
+      },
+      {
+        "slug": "roleflow",
+        "title": "RoleFlow",
+        "subtitle": "Agentic Talent Mobility",
+        "desc": "An agentic AI platform that discovers transferable employee skills, matches people to internal roles with deterministic Fit & Readiness scoring, identifies skill gaps, and generates personalized learning paths inside a Manager–Employee–HR governed transfer flow.",
+        "tags": [
+          "Agentic AI",
+          "Skill Matching",
+          "Fit Scoring",
+          "Learning Paths",
+          "HR Tech"
+        ],
+        "link": "https://github.com/melvin93-glich/RoleFlow-Agentic-AI-Based-Talent-Discovery-Internal-Mobility"
+      },
+      {
+        "slug": "codeinsight",
+        "title": "CodeInsight AI",
+        "subtitle": "Automated Codebase Auditor",
+        "desc": "An AI-powered codebase auditor that runs static analysis and security audits, then generates comprehensive reports through a CLI, Telegram bot, and web UI.",
+        "tags": [
+          "Static Analysis",
+          "Security Audit",
+          "LLM Reports",
+          "CLI",
+          "Telegram Bot"
+        ],
+        "link": "https://github.com/melvin93-glich/codeinsight-ai"
+      }
+    ]
+  },
+  "journey": {
+    "entriesCount": 2,
+    "entries": [
+      "Experience OCIUZ Infotech Pvt Ltd Thrissur, Kerala Designed and developed an end-to-end data analytics project using Python, Machine Learning, and Power BI to analyze AI job market and tech salary trends. Built Power BI dashboards integrated with CSV data, covering data modeling, KPI tracking, budget analysis, and trend visualization for data-driven decisions. Python Machine Learning Power BI Data Modeling",
+      "Education KIT — Kalaignarkarunanidhi Institute of Technology Coimbatore, Tamil Nadu · 2024–2028 B.E. Computer Science and Engineering (AI & ML). Pre-final year. CGPA 7.6 / 10. Coursework in Data Structures & Algorithms, DBMS, Object-Oriented Programming, and Machine Learning."
+    ]
+  },
+  "stack": {
+    "groupCount": 4,
+    "totalSkillChips": 30,
+    "skillGroups": [
+      {
+        "name": "Languages",
+        "chips": [
+          "Python",
+          "Java",
+          "C",
+          "SQL"
+        ]
+      },
+      {
+        "name": "Frontend & Web",
+        "chips": [
+          "React",
+          "Flask",
+          "FastAPI",
+          "Node.js",
+          "Express",
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ]
+      },
+      {
+        "name": "AI / ML & Data",
+        "chips": [
+          "NumPy",
+          "Pandas",
+          "Scikit-Learn",
+          "Power BI",
+          "LangChain",
+          "RAG",
+          "OCR",
+          "LLM Applications",
+          "Computer Vision",
+          "Vector Embeddings",
+          "Agentic AI"
+        ]
+      },
+      {
+        "name": "Databases & Core",
+        "chips": [
+          "PostgreSQL",
+          "MongoDB",
+          "Git",
+          "GitHub",
+          "DSA",
+          "DBMS",
+          "OOP"
+        ]
+      }
+    ],
+    "certificationsCount": 5,
+    "certifications": [
+      {
+        "href": "https://www.linkedin.com/posts/melvin-jessan-815b2b34b_proud-to-share-that-ive-successfully-completed-activity-7408486316973187072-eKje",
+        "text": "Google Kaggle — Generative AI Certification ↗"
+      },
+      {
+        "href": "https://www.linkedin.com/posts/melvin-jessan-815b2b34b_nptel-iitkharagpur-datastructures-activity-7460703260954312704-RZ6Q",
+        "text": "NPTEL — Data Structures, Algorithms & Graph Theory ↗"
+      },
+      {
+        "href": "https://www.linkedin.com/posts/melvin-jessan-815b2b34b_tensorflow-imageclassification-deeplearning-activity-7355277594373627904-Utkv",
+        "text": "Basic Image Classification with TensorFlow ↗"
+      },
+      {
+        "href": "https://www.linkedin.com/posts/melvin-jessan-815b2b34b_artificialintelligence-datascience-machinelearning-activity-7436285798431322112-BjyR",
+        "text": "Artificial Intelligence Primer Certification ↗"
+      },
+      {
+        "href": "https://www.linkedin.com/posts/melvin-jessan-815b2b34b_deeplearning-reinforcementlearning-aiml-activity-7355277225522253824-GHU1",
+        "text": "Deep Learning & Reinforcement Learning ↗"
+      }
+    ]
+  },
+  "achievements": {
+    "bigStats": [
+      {
+        "count": 805,
+        "suffix": "+",
+        "display": "0",
+        "label": "Problems Solved"
+      },
+      {
+        "count": 109,
+        "suffix": "",
+        "display": "0",
+        "label": "Contests Entered"
+      },
+      {
+        "count": 1638,
+        "suffix": "",
+        "display": "0",
+        "label": "Peak Rating"
+      },
+      {
+        "count": 4,
+        "suffix": "",
+        "display": "0",
+        "label": "Hackathon Finals"
+      }
+    ],
+    "cpCards": [],
+    "codolioHref": "https://codolio.com/profile/mj004",
+    "highlights": [
+      "Finalist — Reverse Coding Contest, IIT Madras",
+      "Finalist — E-Summit Hackathon, IIITDM Kancheepuram",
+      "Top 5 finish — 24-hour competitive software hackathon",
+      "Finalist — 36-hour innovation and software development challenge",
+      "National paper presentation — Organoid Intelligence & Intelligent Automotive Systems, Hindustan College of Engineering"
+    ]
+  },
+  "contact": {
+    "email": "kit28.24bam041@gmail.com",
+    "socials": [
+      {
+        "href": "https://github.com/melvin93-glich",
+        "label": "GitHub"
+      },
+      {
+        "href": "https://www.linkedin.com/in/melvin-jessan/",
+        "label": "LinkedIn"
+      },
+      {
+        "href": "https://codolio.com/profile/mj004",
+        "label": "Codolio"
+      },
+      {
+        "href": "tel:+916282869265",
+        "label": "+91 62828 69265"
+      }
+    ]
+  },
+  "footer": {
+    "copyright": "© 2026 Melvin Jessan"
+  }
+}
