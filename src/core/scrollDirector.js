@@ -1,13 +1,13 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export const SCENE_META = [
-  { id: '01-city', index: '01', name: 'Digital City', selector: '#hero' },
-  { id: '02-about', index: '02', name: 'About Plaza', selector: '#about' },
-  { id: '03-projects', index: '03', name: 'Project Universe', selector: '#work' },
-  { id: '04-journey', index: '04', name: 'Journey Corridor', selector: '#journey' },
-  { id: '05-neural', index: '05', name: 'Neural Network', selector: '#stack' },
-  { id: '06-achievements', index: '06', name: 'Milestones', selector: '#achievements' },
-  { id: '07-contact', index: '07', name: 'Output Beam', selector: '#contact' },
+  { id: '01-city', index: '01', name: 'Compute Core', selector: '#hero' },
+  { id: '02-about', index: '02', name: 'Tensor Matrix', selector: '#about' },
+  { id: '03-projects', index: '03', name: 'Project Engine', selector: '#work' },
+  { id: '04-journey', index: '04', name: 'Pipeline', selector: '#journey' },
+  { id: '05-neural', index: '05', name: 'Technology Core', selector: '#stack' },
+  { id: '06-achievements', index: '06', name: 'Benchmarks', selector: '#achievements' },
+  { id: '07-contact', index: '07', name: 'Output Signal', selector: '#contact' },
 ];
 
 /**

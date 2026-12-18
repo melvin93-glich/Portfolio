@@ -8,12 +8,12 @@ import { fallbackToClassic } from '../core/capability.js';
 import { QualityGovernor } from '../core/quality.js';
 import { CameraRig } from './cameraRig.js';
 import { createDebugOverlay } from './debug.js';
-import { createCityScene } from './scenes/cityScene.js';
-import { createAboutPlaza } from './scenes/aboutPlaza.js';
+import { createComputeCore } from './scenes/computeCore.js';
+import { createTensorMatrix } from './scenes/tensorMatrix.js';
 import { createProjectUniverse } from './scenes/projectUniverse.js';
-import { createJourneyCorridor } from './scenes/journeyCorridor.js';
+import { createPipelineTunnel } from './scenes/pipelineTunnel.js';
 import { createNeuralNetwork } from './scenes/neuralNetwork.js';
-import { createAchievementsPlaza } from './scenes/achievementsPlaza.js';
+import { createBenchmarkRing } from './scenes/benchmarkRing.js';
 import { createContactBeam } from './scenes/contactBeam.js';
 import { setCursorContextLabel } from '../fx/text.js';
 
@@ -26,13 +26,13 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   let lastPointerAt = performance.now();
 
   const scene = new THREE.Scene();
-  const voidColor = new THREE.Color(THEME.void);
-  const primaryColor = new THREE.Color(THEME.primary);
-  const glowColor = new THREE.Color(THEME.primaryGlow);
-  const creamColor = new THREE.Color(THEME.secondary);
+  const bgColor = new THREE.Color(THEME.background);
+  const accentColor = new THREE.Color(THEME.accent);
+  const glowColor = new THREE.Color(THEME.accentGlow);
+  const textColor = new THREE.Color(THEME.text);
 
-  scene.background = voidColor;
-  scene.fog = new THREE.FogExp2(voidColor, 0.015);
+  scene.background = bgColor;
+  scene.fog = new THREE.FogExp2(bgColor, 0.015);
 
   const camera = new THREE.PerspectiveCamera(
     52,
@@ -52,7 +52,6 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
-  // Context loss -> graceful classic fallback
   const onContextLost = e => {
     e.preventDefault();
     fallbackToClassic('context-lost');
@@ -60,7 +59,6 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   };
   canvas.addEventListener('webglcontextlost', onContextLost, false);
 
-  // Post-processing (desktop high tier only)
   function setupComposer() {
     if (composer) {
       composer.dispose();
@@ -80,46 +78,46 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   }
   setupComposer();
 
-  // Base ambient + crimson origin light (Scene 00 boot state)
-  const ambient = new THREE.AmbientLight(creamColor, 0.35);
+  const ambient = new THREE.AmbientLight(textColor, 0.38);
   scene.add(ambient);
 
-  const originLight = new THREE.PointLight(glowColor, 18, 90, 1.5);
+  const originLight = new THREE.PointLight(glowColor, 18, 95, 1.5);
   originLight.position.set(0, 6, 20);
   scene.add(originLight);
 
-  // Procedural ground grid
-  const grid = new THREE.GridHelper(280, 70, primaryColor, new THREE.Color(THEME.voidLight));
-  grid.position.set(0, -0.5, -55);
+  // Subtle digital reference grid
+  const grid = new THREE.GridHelper(280, 70, accentColor, new THREE.Color(THEME.surface));
+  grid.position.set(0, -1.25, -55);
   grid.material.transparent = true;
-  grid.material.opacity = 0.34;
+  grid.material.opacity = 0.22;
   scene.add(grid);
 
   const pixelRatio = Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap);
-  const cityScene = createCityScene({
+
+  const computeCore = createComputeCore({
     densityScale: quality.densityScale,
     pixelRatio,
   });
-  scene.add(cityScene.group);
+  scene.add(computeCore.group);
 
-  const aboutPlaza = createAboutPlaza();
-  scene.add(aboutPlaza.group);
+  const tensorMatrix = createTensorMatrix();
+  scene.add(tensorMatrix.group);
 
   const projectUniverse = createProjectUniverse();
   scene.add(projectUniverse.group);
 
-  const journeyCorridor = createJourneyCorridor({
+  const pipelineTunnel = createPipelineTunnel({
     densityScale: quality.densityScale,
   });
-  scene.add(journeyCorridor.group);
+  scene.add(pipelineTunnel.group);
 
   const neuralNetwork = createNeuralNetwork({
-    towerAnchors: cityScene.towerAnchors,
+    nodeAnchors: computeCore.nodeAnchors,
   });
   scene.add(neuralNetwork.group);
 
-  const achievementsPlaza = createAchievementsPlaza();
-  scene.add(achievementsPlaza.group);
+  const benchmarkRing = createBenchmarkRing();
+  scene.add(benchmarkRing.group);
 
   const contactBeam = createContactBeam();
   scene.add(contactBeam.group);
@@ -128,18 +126,17 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   const debug = createDebugOverlay();
   const raycaster = new THREE.Raycaster();
   const rayPointer = new THREE.Vector2();
-  let hoveredMonolith = null;
+  let hoveredKernel = null;
   let ownsCursorLabel = false;
 
   const governor = new QualityGovernor(quality, nextTier => {
     quality = nextTier;
     const nextPr = Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap);
     renderer.setPixelRatio(nextPr);
-    cityScene.setPixelRatio(nextPr);
+    computeCore.setPixelRatio(nextPr);
     setupComposer();
   });
 
-  // Pointer tracking for subtle camera sway + 3D monolith raycasting
   const onPointerMove = e => {
     lastPointerAt = performance.now();
     if (!quality.pointerEffects) return;
@@ -149,8 +146,8 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
 
     const domBlocked = e.target?.closest?.('a, button, .work-card, .hud-panel, [data-cursor]');
     if (domBlocked) {
-      if (hoveredMonolith) {
-        hoveredMonolith = null;
+      if (hoveredKernel) {
+        hoveredKernel = null;
         projectUniverse.setHovered(null);
       }
       neuralNetwork.setHoveredInstance(-1);
@@ -166,8 +163,8 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     const hits = raycaster.intersectObjects(projectUniverse.interactiveMeshes, false);
     const hit = hits.length ? hits[0].object : null;
 
-    if (hit !== hoveredMonolith) {
-      hoveredMonolith = hit;
+    if (hit !== hoveredKernel) {
+      hoveredKernel = hit;
       projectUniverse.setHovered(hit);
     }
 
@@ -198,16 +195,15 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   window.addEventListener('pointermove', onPointerMove, { passive: true });
 
   const onCanvasAreaClick = e => {
-    if (!quality.pointerEffects || !hoveredMonolith?.userData?.project) return;
+    if (!quality.pointerEffects || !hoveredKernel?.userData?.project) return;
     if (e.target?.closest?.('a, button, .work-card, .hud-panel')) return;
-    const { el } = hoveredMonolith.userData.project;
+    const { el } = hoveredKernel.userData.project;
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
   window.addEventListener('click', onCanvasAreaClick);
 
-  // Resize handling
   const onResize = () => {
     const w = window.innerWidth;
     const h = Math.max(1, window.innerHeight);
@@ -216,13 +212,12 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
-    cityScene.setPixelRatio(pr);
+    computeCore.setPixelRatio(pr);
     if (composer) composer.setSize(w, h);
     if (bloomPass) bloomPass.setSize(w, h);
   };
   window.addEventListener('resize', onResize, { passive: true });
 
-  // Scroll subscription
   let currentSceneState = scrollDirector.getState();
   const unsubScroll = scrollDirector.subscribe(state => {
     currentSceneState = state;
@@ -254,22 +249,21 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
 
     rig.update(dt, quality.pointerEffects);
 
-    // Scene 00 boot progress + fog & light easing across the journey
     const bootProgress = rig.introComplete ? 1 : Math.min(1, rig.introElapsed / 2.2);
     const aboutEase = THREE.MathUtils.smoothstep(rig.currentT, 0.08, 0.24);
     const endingEase = THREE.MathUtils.smoothstep(rig.currentT, 0.84, 1.0);
-    const baseFog = THREE.MathUtils.lerp(0.016, 0.0105, aboutEase);
+    const baseFog = THREE.MathUtils.lerp(0.015, 0.010, aboutEase);
     scene.fog.density = THREE.MathUtils.lerp(baseFog, 0.0042, endingEase);
-    originLight.intensity = THREE.MathUtils.lerp(18, 9, aboutEase);
+    originLight.intensity = THREE.MathUtils.lerp(18, 10, aboutEase);
 
     const neuralMorph = THREE.MathUtils.smoothstep(rig.currentT, 0.52, 0.72);
 
-    cityScene.update(elapsed, bootProgress);
-    aboutPlaza.update(elapsed);
+    computeCore.update(elapsed, bootProgress);
+    tensorMatrix.update(elapsed);
     projectUniverse.update(elapsed);
-    journeyCorridor.update(elapsed);
+    pipelineTunnel.update(elapsed);
     neuralNetwork.update(elapsed, neuralMorph);
-    achievementsPlaza.update(elapsed);
+    benchmarkRing.update(elapsed);
     contactBeam.update(elapsed);
 
     if (rig.introComplete && !introNotified) {
@@ -308,12 +302,12 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     canvas.removeEventListener('webglcontextlost', onContextLost);
     debug.destroy();
     if (composer) composer.dispose();
-    cityScene.dispose();
-    aboutPlaza.dispose();
+    computeCore.dispose();
+    tensorMatrix.dispose();
     projectUniverse.dispose();
-    journeyCorridor.dispose();
+    pipelineTunnel.dispose();
     neuralNetwork.dispose();
-    achievementsPlaza.dispose();
+    benchmarkRing.dispose();
     contactBeam.dispose();
     renderer.dispose();
   }
@@ -323,7 +317,7 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     camera,
     renderer,
     rig,
-    towerAnchors: cityScene.towerAnchors,
+    nodeAnchors: computeCore.nodeAnchors,
     skipIntro,
     destroy,
   };

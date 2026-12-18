@@ -58,8 +58,8 @@ export function createContactBeam() {
 
   function update(elapsed) {
     const pulse = 0.85 + 0.15 * Math.sin(elapsed * 1.8);
-    coreMat.opacity = 0.72 * pulse;
-    sheathMat.opacity = 0.22 * pulse;
+    coreMat.opacity = 0.42 * pulse;
+    sheathMat.opacity = 0.14 * pulse;
     halo.scale.setScalar(0.95 + 0.08 * Math.sin(elapsed * 1.8));
   }
 

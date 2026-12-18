@@ -20,11 +20,11 @@ function readSkillLayersFromDOM() {
 }
 
 /**
- * Scene 05 (AI Neural Technology Environment):
- * Reuses city tower anchor positions, morphing them into a layered network of
- * skill nodes with animated synaptic edges.
+ * Scene 05 (Technology Core / Neural Network):
+ * Reuses compute-core node anchor positions, morphing them into a layered network
+ * of skill nodes with animated synaptic edges.
  */
-export function createNeuralNetwork({ towerAnchors = [] }) {
+export function createNeuralNetwork({ nodeAnchors = [] }) {
   const group = new THREE.Group();
   group.name = 'scene-05-neural';
 
@@ -55,7 +55,7 @@ export function createNeuralNetwork({ towerAnchors = [] }) {
       const ty = 10.5 + ((rows - 1) * 0.5 - row) * 2.4;
       const tz = z + ((cIdx % 2) - 0.5) * 1.1;
 
-      const anchor = towerAnchors[flatIdx % Math.max(1, towerAnchors.length)] || {
+      const anchor = nodeAnchors[flatIdx % Math.max(1, nodeAnchors.length)] || {
         x: tx,
         y: ty - 6,
         z: tz + 60,
