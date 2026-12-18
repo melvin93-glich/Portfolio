@@ -8,6 +8,8 @@ import { fallbackToClassic } from '../core/capability.js';
 import { QualityGovernor } from '../core/quality.js';
 import { CameraRig } from './cameraRig.js';
 import { createDebugOverlay } from './debug.js';
+import { createCityScene } from './scenes/cityScene.js';
+import { createAboutPlaza } from './scenes/aboutPlaza.js';
 
 export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroComplete }) {
   let quality = initialQuality;
@@ -80,32 +82,31 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   originLight.position.set(0, 6, 20);
   scene.add(originLight);
 
-  // Procedural ground grid & spline guide markers (replaced/expanded by scene modules in Phases 3-6)
+  // Procedural ground grid
   const grid = new THREE.GridHelper(280, 70, primaryColor, new THREE.Color(THEME.voidLight));
   grid.position.set(0, -0.5, -55);
   grid.material.transparent = true;
-  grid.material.opacity = 0.38;
+  grid.material.opacity = 0.34;
   scene.add(grid);
 
-  const rig = new CameraRig(camera);
-
-  // Subtle spline guide nodes so camera travel is legible immediately
-  const guidePoints = rig.positionCurve.getPoints(36);
-  const guideGeo = new THREE.BufferGeometry().setFromPoints(guidePoints);
-  const guideMat = new THREE.LineBasicMaterial({
-    color: glowColor,
-    transparent: true,
-    opacity: 0.28,
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap);
+  const cityScene = createCityScene({
+    densityScale: quality.densityScale,
+    pixelRatio,
   });
-  const guideLine = new THREE.Line(guideGeo, guideMat);
-  guideLine.position.y = -2.2;
-  scene.add(guideLine);
+  scene.add(cityScene.group);
 
+  const aboutPlaza = createAboutPlaza();
+  scene.add(aboutPlaza.group);
+
+  const rig = new CameraRig(camera);
   const debug = createDebugOverlay();
 
   const governor = new QualityGovernor(quality, nextTier => {
     quality = nextTier;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap));
+    const nextPr = Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap);
+    renderer.setPixelRatio(nextPr);
+    cityScene.setPixelRatio(nextPr);
     setupComposer();
   });
 
@@ -123,10 +124,12 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   const onResize = () => {
     const w = window.innerWidth;
     const h = Math.max(1, window.innerHeight);
+    const pr = Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap));
+    renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
+    cityScene.setPixelRatio(pr);
     if (composer) composer.setSize(w, h);
     if (bloomPass) bloomPass.setSize(w, h);
   };
@@ -141,6 +144,7 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
 
   let prevTime = performance.now();
   let lastRenderAt = prevTime;
+  const startTime = prevTime;
   let introNotified = false;
 
   function renderFrame(now) {
@@ -157,10 +161,20 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
 
     const dtMs = Math.min(100, now - prevTime);
     const dt = dtMs / 1000;
+    const elapsed = (now - startTime) / 1000;
     prevTime = now;
     lastRenderAt = now;
 
     rig.update(dt, quality.pointerEffects);
+
+    // Scene 00 boot progress + City -> About fog & light easing
+    const bootProgress = rig.introComplete ? 1 : Math.min(1, rig.introElapsed / 2.2);
+    const aboutEase = THREE.MathUtils.smoothstep(rig.currentT, 0.08, 0.24);
+    scene.fog.density = THREE.MathUtils.lerp(0.016, 0.0105, aboutEase);
+    originLight.intensity = THREE.MathUtils.lerp(18, 9, aboutEase);
+
+    cityScene.update(elapsed, bootProgress);
+    aboutPlaza.update(elapsed);
 
     if (rig.introComplete && !introNotified) {
       introNotified = true;
@@ -197,8 +211,8 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     canvas.removeEventListener('webglcontextlost', onContextLost);
     debug.destroy();
     if (composer) composer.dispose();
-    guideGeo.dispose();
-    guideMat.dispose();
+    cityScene.dispose();
+    aboutPlaza.dispose();
     renderer.dispose();
   }
 
@@ -207,6 +221,7 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     camera,
     renderer,
     rig,
+    towerAnchors: cityScene.towerAnchors,
     skipIntro,
     destroy,
   };
