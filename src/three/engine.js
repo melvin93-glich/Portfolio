@@ -12,6 +12,7 @@ import { createCityScene } from './scenes/cityScene.js';
 import { createAboutPlaza } from './scenes/aboutPlaza.js';
 import { createProjectUniverse } from './scenes/projectUniverse.js';
 import { createJourneyCorridor } from './scenes/journeyCorridor.js';
+import { createNeuralNetwork } from './scenes/neuralNetwork.js';
 import { setCursorContextLabel } from '../fx/text.js';
 
 export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroComplete }) {
@@ -110,6 +111,11 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   });
   scene.add(journeyCorridor.group);
 
+  const neuralNetwork = createNeuralNetwork({
+    towerAnchors: cityScene.towerAnchors,
+  });
+  scene.add(neuralNetwork.group);
+
   const rig = new CameraRig(camera);
   const debug = createDebugOverlay();
   const raycaster = new THREE.Raycaster();
@@ -139,6 +145,7 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
         hoveredMonolith = null;
         projectUniverse.setHovered(null);
       }
+      neuralNetwork.setHoveredInstance(-1);
       if (ownsCursorLabel) {
         ownsCursorLabel = false;
         setCursorContextLabel(null);
@@ -154,10 +161,27 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     if (hit !== hoveredMonolith) {
       hoveredMonolith = hit;
       projectUniverse.setHovered(hit);
-      if (hit?.userData?.project) {
+    }
+
+    if (hit?.userData?.project) {
+      neuralNetwork.setHoveredInstance(-1);
+      ownsCursorLabel = true;
+      setCursorContextLabel(hit.userData.project.title);
+      return;
+    }
+
+    const nodeHits = raycaster.intersectObject(neuralNetwork.nodeMesh, false);
+    if (nodeHits.length && nodeHits[0].instanceId !== undefined) {
+      const id = nodeHits[0].instanceId;
+      neuralNetwork.setHoveredInstance(id);
+      const meta = neuralNetwork.getNodeMetadata(id);
+      if (meta) {
         ownsCursorLabel = true;
-        setCursorContextLabel(hit.userData.project.title);
-      } else if (ownsCursorLabel) {
+        setCursorContextLabel(meta.label);
+      }
+    } else {
+      neuralNetwork.setHoveredInstance(-1);
+      if (ownsCursorLabel) {
         ownsCursorLabel = false;
         setCursorContextLabel(null);
       }
@@ -228,10 +252,13 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     scene.fog.density = THREE.MathUtils.lerp(0.016, 0.0105, aboutEase);
     originLight.intensity = THREE.MathUtils.lerp(18, 9, aboutEase);
 
+    const neuralMorph = THREE.MathUtils.smoothstep(rig.currentT, 0.52, 0.72);
+
     cityScene.update(elapsed, bootProgress);
     aboutPlaza.update(elapsed);
     projectUniverse.update(elapsed);
     journeyCorridor.update(elapsed);
+    neuralNetwork.update(elapsed, neuralMorph);
 
     if (rig.introComplete && !introNotified) {
       introNotified = true;
@@ -273,6 +300,7 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     aboutPlaza.dispose();
     projectUniverse.dispose();
     journeyCorridor.dispose();
+    neuralNetwork.dispose();
     renderer.dispose();
   }
 
