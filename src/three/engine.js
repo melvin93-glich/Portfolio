@@ -10,6 +10,9 @@ import { CameraRig } from './cameraRig.js';
 import { createDebugOverlay } from './debug.js';
 import { createCityScene } from './scenes/cityScene.js';
 import { createAboutPlaza } from './scenes/aboutPlaza.js';
+import { createProjectUniverse } from './scenes/projectUniverse.js';
+import { createJourneyCorridor } from './scenes/journeyCorridor.js';
+import { setCursorContextLabel } from '../fx/text.js';
 
 export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroComplete }) {
   let quality = initialQuality;
@@ -99,8 +102,20 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   const aboutPlaza = createAboutPlaza();
   scene.add(aboutPlaza.group);
 
+  const projectUniverse = createProjectUniverse();
+  scene.add(projectUniverse.group);
+
+  const journeyCorridor = createJourneyCorridor({
+    densityScale: quality.densityScale,
+  });
+  scene.add(journeyCorridor.group);
+
   const rig = new CameraRig(camera);
   const debug = createDebugOverlay();
+  const raycaster = new THREE.Raycaster();
+  const rayPointer = new THREE.Vector2();
+  let hoveredMonolith = null;
+  let ownsCursorLabel = false;
 
   const governor = new QualityGovernor(quality, nextTier => {
     quality = nextTier;
@@ -110,15 +125,55 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     setupComposer();
   });
 
-  // Pointer tracking for subtle camera sway
+  // Pointer tracking for subtle camera sway + 3D monolith raycasting
   const onPointerMove = e => {
     lastPointerAt = performance.now();
     if (!quality.pointerEffects) return;
     const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
     const ny = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
     rig.setPointer(nx, ny);
+
+    const domBlocked = e.target?.closest?.('a, button, .work-card, .hud-panel, [data-cursor]');
+    if (domBlocked) {
+      if (hoveredMonolith) {
+        hoveredMonolith = null;
+        projectUniverse.setHovered(null);
+      }
+      if (ownsCursorLabel) {
+        ownsCursorLabel = false;
+        setCursorContextLabel(null);
+      }
+      return;
+    }
+
+    rayPointer.set(nx, ny);
+    raycaster.setFromCamera(rayPointer, camera);
+    const hits = raycaster.intersectObjects(projectUniverse.interactiveMeshes, false);
+    const hit = hits.length ? hits[0].object : null;
+
+    if (hit !== hoveredMonolith) {
+      hoveredMonolith = hit;
+      projectUniverse.setHovered(hit);
+      if (hit?.userData?.project) {
+        ownsCursorLabel = true;
+        setCursorContextLabel(hit.userData.project.title);
+      } else if (ownsCursorLabel) {
+        ownsCursorLabel = false;
+        setCursorContextLabel(null);
+      }
+    }
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+  const onCanvasAreaClick = e => {
+    if (!quality.pointerEffects || !hoveredMonolith?.userData?.project) return;
+    if (e.target?.closest?.('a, button, .work-card, .hud-panel')) return;
+    const { el } = hoveredMonolith.userData.project;
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+  window.addEventListener('click', onCanvasAreaClick);
 
   // Resize handling
   const onResize = () => {
@@ -175,6 +230,8 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
 
     cityScene.update(elapsed, bootProgress);
     aboutPlaza.update(elapsed);
+    projectUniverse.update(elapsed);
+    journeyCorridor.update(elapsed);
 
     if (rig.introComplete && !introNotified) {
       introNotified = true;
@@ -207,12 +264,15 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     if (rafId) cancelAnimationFrame(rafId);
     unsubScroll();
     window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('click', onCanvasAreaClick);
     window.removeEventListener('resize', onResize);
     canvas.removeEventListener('webglcontextlost', onContextLost);
     debug.destroy();
     if (composer) composer.dispose();
     cityScene.dispose();
     aboutPlaza.dispose();
+    projectUniverse.dispose();
+    journeyCorridor.dispose();
     renderer.dispose();
   }
 
