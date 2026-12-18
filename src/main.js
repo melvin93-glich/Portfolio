@@ -276,13 +276,30 @@ function initReveals() {
 
 function initHeroParallax() {
   const artWrap = $('.hero-art-wrap');
+  const portrait = $('.hero-portrait');
   const hero = $('#hero');
   if (!artWrap || !hero || prefersReduced) return;
+
+  if (portrait) {
+    gsap.fromTo(
+      portrait,
+      { opacity: 0, y: 28, scale: 1.05 },
+      { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', delay: 0.15 }
+    );
+  }
+
+  if (capabilities.isTouch) return;
   hero.addEventListener('mousemove', e => {
     const rect = hero.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 20;
-    gsap.to(artWrap, { x, y, duration: 0.6, ease: 'power2.out', overwrite: true });
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(artWrap, {
+      x: nx * 18,
+      y: ny * 14,
+      duration: 0.7,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
   }, { passive: true });
 }
 
@@ -393,6 +410,19 @@ function initHud(scrollDirector, getEngine) {
   }
 }
 
+function initWorkTouchInteractions() {
+  if (!capabilities.isTouch) return;
+  const cards = $$('.work-card');
+  cards.forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('a')) return;
+      const wasActive = card.classList.contains('is-active');
+      cards.forEach(c => c.classList.remove('is-active'));
+      if (!wasActive) card.classList.add('is-active');
+    });
+  });
+}
+
 async function init() {
   gsap.registerPlugin(ScrollTrigger);
 
@@ -411,6 +441,7 @@ async function init() {
   initScrollProgress();
   initReveals();
   initHeroParallax();
+  initWorkTouchInteractions();
   initCounters();
   initCopyEmail();
   initLocalTime();

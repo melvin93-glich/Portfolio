@@ -14,7 +14,7 @@ import { createProjectUniverse } from './scenes/projectUniverse.js';
 import { createPipelineTunnel } from './scenes/pipelineTunnel.js';
 import { createNeuralNetwork } from './scenes/neuralNetwork.js';
 import { createBenchmarkRing } from './scenes/benchmarkRing.js';
-import { createContactBeam } from './scenes/contactBeam.js';
+import { createContactNeural } from './scenes/contactNeural.js';
 import { setCursorContextLabel } from '../fx/text.js';
 
 export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroComplete }) {
@@ -119,8 +119,10 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
   const benchmarkRing = createBenchmarkRing();
   scene.add(benchmarkRing.group);
 
-  const contactBeam = createContactBeam();
-  scene.add(contactBeam.group);
+  const contactNeural = createContactNeural({
+    densityScale: quality.densityScale,
+  });
+  scene.add(contactNeural.group);
 
   const rig = new CameraRig(camera);
   const debug = createDebugOverlay();
@@ -264,7 +266,7 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     pipelineTunnel.update(elapsed);
     neuralNetwork.update(elapsed, neuralMorph);
     benchmarkRing.update(elapsed);
-    contactBeam.update(elapsed);
+    contactNeural.update(elapsed, rig.currentT);
 
     if (rig.introComplete && !introNotified) {
       introNotified = true;
@@ -308,7 +310,7 @@ export function mountEngine({ canvas, initialQuality, scrollDirector, onIntroCom
     pipelineTunnel.dispose();
     neuralNetwork.dispose();
     benchmarkRing.dispose();
-    contactBeam.dispose();
+    contactNeural.dispose();
     renderer.dispose();
   }
 
