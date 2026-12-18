@@ -27,6 +27,27 @@
   <!-- Scroll progress -->
   <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar"></div></div>
 
+  <!-- Diegetic 3D HUD (shown only when html.has-webgl is active) -->
+  <aside class="hud-layer" aria-label="Experience telemetry">
+    <div class="hud-panel hud-readout">
+      <span class="hud-scene" id="hud-scene">01 / DIGITAL CITY</span>
+      <span class="hud-sep" aria-hidden="true">&middot;</span>
+      <span class="hud-depth" id="hud-depth">0%</span>
+      <span class="hud-sep" aria-hidden="true">&middot;</span>
+      <span class="hud-time" id="hud-time">--:--:-- IST</span>
+    </div>
+    <button type="button" class="hud-panel hud-skip" id="hud-skip-intro">Skip intro</button>
+    <nav class="hud-index" aria-label="Scene index">
+      <a href="#hero" class="hud-index-item active" data-scene-link="01-city" aria-label="Scene 01: Digital City"><span>01</span></a>
+      <a href="#about" class="hud-index-item" data-scene-link="02-about" aria-label="Scene 02: About Plaza"><span>02</span></a>
+      <a href="#work" class="hud-index-item" data-scene-link="03-projects" aria-label="Scene 03: Project Universe"><span>03</span></a>
+      <a href="#journey" class="hud-index-item" data-scene-link="04-journey" aria-label="Scene 04: Journey Corridor"><span>04</span></a>
+      <a href="#stack" class="hud-index-item" data-scene-link="05-neural" aria-label="Scene 05: Neural Network"><span>05</span></a>
+      <a href="#achievements" class="hud-index-item" data-scene-link="06-achievements" aria-label="Scene 06: Milestones"><span>06</span></a>
+      <a href="#contact" class="hud-index-item" data-scene-link="07-contact" aria-label="Scene 07: Output Beam"><span>07</span></a>
+    </nav>
+  </aside>
+
   <!-- Navigation -->
   <nav class="nav" role="navigation">
     <a href="#hero" class="nav-logo" aria-label="Melvin Jessan home">

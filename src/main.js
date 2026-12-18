@@ -9,6 +9,8 @@ import Lenis from 'lenis';
 import { THEME, applyThemeToDocument } from './config/theme.js';
 import { detectCapabilities } from './core/capability.js';
 import { pickInitialQuality } from './core/quality.js';
+import { ScrollDirector } from './core/scrollDirector.js';
+import { formatISTTime } from './fx/text.js';
 
 const $ = (s, p = document) => p.querySelector(s);
 const $$ = (s, p = document) => [...p.querySelectorAll(s)];
@@ -348,12 +350,12 @@ function initCopyEmail() {
 
 function initLocalTime() {
   const el = $('#local-time');
-  if (!el) return;
+  const hudTimeEl = $('#hud-time');
+  if (!el && !hudTimeEl) return;
   function update() {
-    const now = new Date();
-    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-    const ist = new Date(utc + 5.5 * 3600000);
-    el.textContent = ist.toLocaleTimeString('en-IN', { hour12: false });
+    const formatted = formatISTTime();
+    if (el) el.textContent = formatted;
+    if (hudTimeEl) hudTimeEl.textContent = `${formatted} IST`;
   }
   update();
   setInterval(update, 1000);
@@ -366,6 +368,29 @@ function initBackToTop() {
     e.preventDefault();
     scrollToTarget('#hero');
   });
+}
+
+function initHud(scrollDirector, getEngine) {
+  const sceneEl = $('#hud-scene');
+  const depthEl = $('#hud-depth');
+  const skipBtn = $('#hud-skip-intro');
+  const indexLinks = $$('[data-scene-link]');
+
+  scrollDirector.subscribe(state => {
+    if (sceneEl) sceneEl.textContent = `${state.sceneLabel} / ${state.sceneName.toUpperCase()}`;
+    if (depthEl) depthEl.textContent = `${Math.round(state.globalProgress * 100)}%`;
+    indexLinks.forEach(link => {
+      link.classList.toggle('active', link.dataset.sceneLink === state.sceneId);
+    });
+  });
+
+  if (skipBtn) {
+    skipBtn.addEventListener('click', () => {
+      const engine = getEngine();
+      engine?.skipIntro();
+      skipBtn.classList.add('is-hidden');
+    });
+  }
 }
 
 async function init() {
@@ -391,6 +416,12 @@ async function init() {
   initLocalTime();
   initBackToTop();
 
+  const scrollDirector = new ScrollDirector();
+  scrollDirector.init();
+
+  let activeEngine = null;
+  initHud(scrollDirector, () => activeEngine);
+
   if (!prefersReduced) {
     const heroItems = $$('.section--hero [data-reveal]');
     gsap.fromTo(heroItems,
@@ -399,8 +430,32 @@ async function init() {
     );
   }
 
-  // Expose runtime context for Phase 2+ 3D lazy-loading
-  window.__PORTFOLIO_CTX__ = { capabilities, initialQuality };
+  // Lazy-load 3D world after first paint only when WebGL is enabled
+  if (capabilities.webgl) {
+    const boot3D = async () => {
+      const canvas = $('#webgl-canvas');
+      if (!canvas) return;
+      const { mountEngine } = await import('./three/engine.js');
+      activeEngine = mountEngine({
+        canvas,
+        initialQuality,
+        scrollDirector,
+        onIntroComplete: () => {
+          const skipBtn = $('#hud-skip-intro');
+          if (skipBtn) skipBtn.classList.add('is-hidden');
+        },
+      });
+      window.__PORTFOLIO_CTX__ = { capabilities, initialQuality, scrollDirector, engine: activeEngine };
+    };
+
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => { boot3D(); }, { timeout: 600 });
+    } else {
+      requestAnimationFrame(() => { boot3D(); });
+    }
+  } else {
+    window.__PORTFOLIO_CTX__ = { capabilities, initialQuality, scrollDirector };
+  }
 }
 
 setTimeout(() => {
