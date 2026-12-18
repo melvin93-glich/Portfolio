@@ -1,0 +1,40 @@
+/* ============================================
+   3D OVERLAY & PROGRESSIVE ENHANCEMENT STYLES
+   ============================================ */
+
+#webgl-canvas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+html.has-webgl #webgl-canvas {
+  display: block;
+}
+
+html.has-webgl body {
+  background: var(--void);
+  color: var(--secondary);
+}
+
+html.has-webgl main#main {
+  position: relative;
+  z-index: 2;
+}
+
+/* Classic fallback keeps opaque section backgrounds */
+html.classic #webgl-canvas {
+  display: none;
+}
+
+/* Glass panels when WebGL is active on desktop, solid translucent on mobile */
+@media (max-width: 767px) {
+  html.has-webgl .hud-panel {
+    backdrop-filter: none;
+    background: rgba(10, 4, 5, 0.88);
+  }
+}
