@@ -1,6 +1,7 @@
 /* ============================================
-   3D OVERLAY, DIEGETIC HUD & COMPUTATIONAL UI
-   Palette: #17181B (bg) · #ECE8E1 (text) · #FF5A1F (accent)
+   3D OVERLAY, HORIZONTAL TRACK & BALANCED UI
+   Two Primaries: Storm Gray #2C3540 · Pale Sky #DCE7F0
+   Accent:        Sun Yellow #FFD21F
    ============================================ */
 
 #webgl-canvas {
@@ -17,32 +18,117 @@ html.has-webgl #webgl-canvas {
   display: block;
 }
 
-html.has-webgl body {
-  background: var(--bg, #17181B);
-  color: var(--text, #ECE8E1);
+body {
+  background: var(--bg, #2C3540);
+  color: var(--text, #DCE7F0);
 }
 
+/* Preloader */
+#preloader {
+  background: var(--bg, #2C3540);
+  color: var(--text, #DCE7F0);
+  z-index: 10000;
+}
+
+.preloader-sub {
+  color: var(--accent, #FFD21F);
+  letter-spacing: 0.22em;
+}
+
+.preloader-curtain {
+  background: var(--accent, #FFD21F);
+}
+
+/* Fixed navigation stays crisp above horizontal viewport */
+.nav {
+  z-index: 120;
+  background: linear-gradient(to bottom, rgba(44, 53, 64, 0.92) 0%, rgba(44, 53, 64, 0) 100%);
+}
+
+.nav-links a,
+.logo-text {
+  color: var(--text, #DCE7F0);
+}
+
+.nav-links a::after {
+  background: var(--accent, #FFD21F);
+}
+
+/* ============================================
+   HORIZONTAL CINEMATIC SCROLLING (DESKTOP)
+   ============================================ */
+@media (min-width: 768px) {
+  html.horizontal-mode,
+  html.horizontal-mode body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  html.horizontal-mode main#main {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100vw;
+    height: 100dvh;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html.horizontal-mode main#main::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.horizontal-mode main#main > section.section {
+    flex: 0 0 100vw;
+    width: 100vw;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: calc(var(--nav-h) + 1.5rem);
+    padding-bottom: 5.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 210, 31, 0.55) rgba(44, 53, 64, 0.35);
+  }
+
+  html.horizontal-mode .ticker {
+    display: none;
+  }
+
+  html.horizontal-mode .section--hero {
+    overflow: hidden;
+    padding-top: var(--nav-h);
+    padding-bottom: 0;
+  }
+
+  html.horizontal-mode .hero-bottom {
+    padding-bottom: clamp(4.25rem, 8.5vh, 5.5rem);
+  }
+
+  html.horizontal-mode .footer {
+    flex: 0 0 320px;
+    width: 320px;
+    height: 100dvh;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 5rem;
+    background: var(--text, #DCE7F0);
+    color: var(--bg, #2C3540);
+    border-left: 1px solid rgba(44, 53, 64, 0.16);
+  }
+}
+
+/* ============================================
+   WEBGL TRANSPARENCY & LAYERING
+   ============================================ */
 html.has-webgl main#main {
   position: relative;
   z-index: 2;
 }
 
-/* Preloader terminal-inspired styling */
-#preloader {
-  background: var(--bg, #17181B);
-  color: var(--text, #ECE8E1);
-}
-
-.preloader-sub {
-  color: var(--accent, #FF5A1F);
-  letter-spacing: 0.22em;
-}
-
-.preloader-curtain {
-  background: var(--accent, #FF5A1F);
-}
-
-/* Scene sections become transparent overlays on the 3D computational universe */
 html.has-webgl .section--hero,
 html.has-webgl .section--about,
 html.has-webgl .section--work,
@@ -51,100 +137,356 @@ html.has-webgl .section--stack,
 html.has-webgl .section--achievements,
 html.has-webgl .section--contact {
   background: transparent;
-  color: var(--text, #ECE8E1);
+  color: var(--text, #DCE7F0);
 }
 
 html.has-webgl .section--hero::after {
   display: none;
 }
 
-/* High-contrast warm ivory typography over #17181B WebGL world */
+[data-reveal] {
+  opacity: 1;
+}
+
+.hero-bottom,
+.hero-intro,
+.hero-feature,
+.section .container {
+  position: relative;
+  z-index: 6;
+}
+
+/* Section labels & display headings sitting over Storm Gray 3D background */
 html.has-webgl .section-label,
 html.has-webgl .section-label--dark {
-  color: rgba(236, 232, 225, 0.68);
+  color: rgba(220, 231, 240, 0.85);
+  text-shadow: 0 1px 12px rgba(44, 53, 64, 0.9);
 }
 
 html.has-webgl .section-heading,
 html.has-webgl .section-heading--dark,
-html.has-webgl .contact-heading,
-html.has-webgl .about-lead {
-  color: var(--text, #ECE8E1);
-  text-shadow: 0 2px 24px rgba(23, 24, 27, 0.8);
+html.has-webgl .hero-name,
+html.has-webgl .hero-tagline {
+  color: var(--text, #DCE7F0);
+  text-shadow: 0 2px 24px rgba(44, 53, 64, 0.85);
 }
 
-html.has-webgl .contact-copy,
-html.has-webgl .timeline-desc,
-html.has-webgl .timeline-location,
-html.has-webgl .stat-label {
-  color: rgba(236, 232, 225, 0.82);
+html.has-webgl .section-heading em {
+  color: var(--accent, #FFD21F);
 }
 
-/* Translucent charcoal glass panels */
-html.has-webgl .stat-item,
+html.has-webgl .hero-eyebrow,
+html.has-webgl .hero-year {
+  color: rgba(220, 231, 240, 0.9);
+  opacity: 1;
+}
+
+/* ============================================
+   TWO-PRIMARY BALANCE: PALE SKY (#DCE7F0) SURFACES
+   WITH STORM GRAY (#2C3540) TYPOGRAPHY
+   ============================================ */
+html.has-webgl .about-body,
+html.has-webgl .stat,
 html.has-webgl .timeline-content,
 html.has-webgl .stack-group,
-html.has-webgl .certifications,
+html.has-webgl .big-stat,
 html.has-webgl .cp-card,
-html.has-webgl .achievement-list,
 html.has-webgl .section--contact .container {
-  background: rgba(23, 24, 27, 0.76);
+  background: rgba(220, 231, 240, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(236, 232, 225, 0.14);
+  border: 1px solid rgba(44, 53, 64, 0.14);
   border-radius: var(--radius);
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--bg, #2C3540);
+  box-shadow: 0 18px 44px rgba(20, 26, 33, 0.28);
 }
 
-html.has-webgl .work-card {
-  background: rgba(23, 24, 27, 0.62);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-color: rgba(236, 232, 225, 0.14);
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-  border-radius: var(--radius);
-  margin-bottom: 1rem;
+html.has-webgl .about-body {
+  padding: clamp(1.4rem, 2.5vw, 2.1rem);
+  margin-bottom: 2rem;
+  max-width: 780px;
+  border-left: 4px solid var(--accent, #FFD21F);
 }
 
-html.has-webgl .work-card:hover,
-html.has-webgl .work-card:focus-within {
-  border-color: var(--accent, #FF5A1F);
+html.has-webgl .about-body p {
+  margin-bottom: 0;
+  color: var(--bg, #2C3540);
 }
 
+html.has-webgl .stat,
+html.has-webgl .big-stat,
+html.has-webgl .timeline-content,
+html.has-webgl .stack-group,
+html.has-webgl .cp-card,
+html.has-webgl .section--contact .container {
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+}
+
+/* Storm Gray ink on Pale Sky cards */
+html.has-webgl .about-body p,
+html.has-webgl .stat-number,
+html.has-webgl .big-stat-number,
+html.has-webgl .timeline-content h3,
+html.has-webgl .timeline-content .timeline-desc,
+html.has-webgl .stack-group h3,
+html.has-webgl .cp-card h3,
+html.has-webgl .cp-card p,
+html.has-webgl .cp-card-link,
+html.has-webgl .section--contact .contact-heading,
+html.has-webgl .section--contact .contact-copy,
+html.has-webgl .section--contact .section-label--dark {
+  color: var(--bg, #2C3540);
+  text-shadow: none;
+}
+
+html.has-webgl .stat-label,
+html.has-webgl .big-stat-label,
+html.has-webgl .timeline-content .timeline-location {
+  color: rgba(44, 53, 64, 0.78);
+}
+
+html.has-webgl .timeline-content .timeline-type {
+  display: inline-block;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg, #2C3540);
+  color: var(--accent, #FFD21F);
+  margin-bottom: 0.5rem;
+}
+
+html.has-webgl .timeline-tags span {
+  background: rgba(44, 53, 64, 0.08);
+  border: 1px solid rgba(44, 53, 64, 0.2);
+  color: var(--bg, #2C3540);
+}
+
+/* Stack chips on Pale Sky card */
 html.has-webgl .stack-chips span {
-  background: rgba(236, 232, 225, 0.08);
-  color: var(--text, #ECE8E1);
-  border: 1px solid rgba(236, 232, 225, 0.18);
+  background: rgba(44, 53, 64, 0.08);
+  color: var(--bg, #2C3540);
+  border: 1px solid rgba(44, 53, 64, 0.2);
 }
 
 html.has-webgl .stack-chips span:hover {
-  background: var(--accent, #FF5A1F);
-  border-color: var(--accent-glow, #FF8252);
-  color: var(--bg, #17181B);
+  background: var(--accent, #FFD21F);
+  border-color: var(--bg, #2C3540);
+  color: var(--bg, #2C3540);
+}
+
+/* Alternating Storm Gray cards for contrast balance */
+html.has-webgl .certifications,
+html.has-webgl .achievement-list,
+html.has-webgl .cp-source {
+  background: rgba(44, 53, 64, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(220, 231, 240, 0.2);
+  border-radius: var(--radius);
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  color: var(--text, #DCE7F0);
+}
+
+html.has-webgl .cp-source {
+  padding: 1rem 1.4rem;
+}
+
+html.has-webgl .certifications h3,
+html.has-webgl .achievement-list h3,
+html.has-webgl .achievement-list li,
+html.has-webgl .cp-source-text {
+  color: var(--text, #DCE7F0);
 }
 
 html.has-webgl .cert-link {
-  color: rgba(236, 232, 225, 0.88);
-  border-color: rgba(236, 232, 225, 0.14);
+  color: rgba(220, 231, 240, 0.92);
+  border-color: rgba(220, 231, 240, 0.2);
 }
 
 html.has-webgl .cert-link:hover {
-  color: var(--text, #ECE8E1);
-  border-color: var(--accent, #FF5A1F);
+  color: var(--accent, #FFD21F);
+  border-color: var(--accent, #FFD21F);
 }
 
-html.has-webgl .social-link {
-  color: var(--text, #ECE8E1);
-  border-color: rgba(236, 232, 225, 0.25);
+/* CP bars & ratings on Pale Sky cards */
+html.has-webgl .cp-rating {
+  background: var(--bg, #2C3540);
+  color: var(--accent, #FFD21F);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
 }
 
-html.has-webgl .social-link:hover {
-  border-color: var(--accent, #FF5A1F);
+html.has-webgl .cp-source-label {
+  color: var(--accent, #FFD21F);
+}
+
+html.has-webgl .cp-bar {
+  background: rgba(44, 53, 64, 0.14);
+}
+
+html.has-webgl .cp-bar-fill {
+  background: var(--accent, #FFD21F);
+}
+
+/* Hero identity strip — Pale Sky surface with Storm Gray ink & Sun Yellow CTA */
+html.has-webgl .hero-contact {
+  background: rgba(220, 231, 240, 0.96);
+  border: 1px solid rgba(44, 53, 64, 0.18);
+  color: var(--bg, #2C3540);
+}
+
+html.has-webgl .hero-contact-kicker,
+html.has-webgl .hero-contact-role {
+  color: rgba(44, 53, 64, 0.72);
+}
+
+html.has-webgl .hero-contact-name {
+  color: var(--bg, #2C3540);
+}
+
+html.has-webgl .hero-contact:hover {
+  border-color: var(--accent, #FFD21F);
+}
+
+html.has-webgl .hero-contact-action {
+  background: var(--accent, #FFD21F);
+  border-color: var(--accent, #FFD21F);
+  color: var(--bg, #2C3540);
+  font-weight: 600;
+}
+
+/* Selected Work cards — Storm Gray at rest -> Pale Sky + Sun Yellow on hover */
+html.has-webgl .work-card {
+  background: rgba(44, 53, 64, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(220, 231, 240, 0.2);
+  padding-left: 1.35rem;
+  padding-right: 1.35rem;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  color: var(--text, #DCE7F0);
+}
+
+html.has-webgl .work-card::before {
+  background: var(--accent, #FFD21F);
+}
+
+html.has-webgl .work-card:hover,
+html.has-webgl .work-card:focus-within,
+html.has-webgl .work-card.is-active {
+  background: rgba(220, 231, 240, 0.96);
+  border-color: var(--accent, #FFD21F);
+  color: var(--bg, #2C3540);
+  box-shadow: 0 18px 44px rgba(20, 26, 33, 0.35), 0 0 24px rgba(255, 210, 31, 0.16);
+}
+
+html.has-webgl .work-card-desc,
+html.has-webgl .work-card-subtitle {
+  color: rgba(220, 231, 240, 0.88);
+}
+
+html.has-webgl .work-card:hover .work-card-title,
+html.has-webgl .work-card:focus-within .work-card-title,
+html.has-webgl .work-card.is-active .work-card-title,
+html.has-webgl .work-card:hover .work-card-desc,
+html.has-webgl .work-card:focus-within .work-card-desc,
+html.has-webgl .work-card.is-active .work-card-desc,
+html.has-webgl .work-card:hover .work-card-subtitle,
+html.has-webgl .work-card:focus-within .work-card-subtitle,
+html.has-webgl .work-card.is-active .work-card-subtitle,
+html.has-webgl .work-card:hover .work-card-link,
+html.has-webgl .work-card:focus-within .work-card-link,
+html.has-webgl .work-card.is-active .work-card-link {
+  color: var(--bg, #2C3540);
+}
+
+html.has-webgl .work-card:hover .work-card-index,
+html.has-webgl .work-card:focus-within .work-card-index,
+html.has-webgl .work-card.is-active .work-card-index {
+  color: var(--bg, #2C3540);
+  opacity: 0.45;
+}
+
+html.has-webgl .work-card-tags span {
+  border-color: rgba(220, 231, 240, 0.28);
+  color: var(--text, #DCE7F0);
+}
+
+html.has-webgl .work-card:hover .work-card-tags span,
+html.has-webgl .work-card:focus-within .work-card-tags span,
+html.has-webgl .work-card.is-active .work-card-tags span {
+  border-color: rgba(44, 53, 64, 0.28);
+  background: rgba(44, 53, 64, 0.08);
+  color: var(--bg, #2C3540);
+}
+
+html.has-webgl .work-card-mark {
+  -webkit-text-stroke-color: rgba(220, 231, 240, 0.28);
+}
+
+html.has-webgl .work-card:hover .work-card-mark,
+html.has-webgl .work-card:focus-within .work-card-mark,
+html.has-webgl .work-card.is-active .work-card-mark {
+  -webkit-text-stroke-color: rgba(44, 53, 64, 0.42);
+}
+
+html.has-webgl .work-card-link {
+  border-color: rgba(220, 231, 240, 0.32);
+  color: var(--text, #DCE7F0);
+}
+
+html.has-webgl .work-card:hover .work-card-link,
+html.has-webgl .work-card:focus-within .work-card-link,
+html.has-webgl .work-card.is-active .work-card-link {
+  border-color: rgba(44, 53, 64, 0.32);
+  background: rgba(255, 210, 31, 0.22);
+}
+
+html.has-webgl .work-card-link-icon {
+  background: var(--accent, #FFD21F);
+  color: var(--bg, #2C3540);
+}
+
+/* Contact buttons & social links on Pale Sky surface */
+html.has-webgl .section--contact .btn--primary {
+  background: var(--accent, #FFD21F);
+  color: var(--bg, #2C3540);
+  border: 1px solid var(--bg, #2C3540);
+  font-weight: 600;
+}
+
+html.has-webgl .section--contact .social-link {
+  color: var(--bg, #2C3540);
+  border-color: rgba(44, 53, 64, 0.3);
+}
+
+html.has-webgl .section--contact .social-link:hover {
+  background: var(--bg, #2C3540);
+  color: var(--accent, #FFD21F);
+  border-color: var(--bg, #2C3540);
 }
 
 html.has-webgl .footer {
-  background: rgba(23, 24, 27, 0.86);
-  border-top: 1px solid rgba(236, 232, 225, 0.12);
+  background: var(--text, #DCE7F0);
+  border-top: 1px solid rgba(44, 53, 64, 0.14);
+  color: var(--bg, #2C3540);
+}
+
+/* Editorial portrait frame framed in Pale Sky & Sun Yellow */
+.hero-portrait {
+  background: linear-gradient(160deg, rgba(220, 231, 240, 0.22) 0%, rgba(44, 53, 64, 0.92) 100%);
+  border: 2px solid rgba(220, 231, 240, 0.55);
+  box-shadow:
+    0 28px 64px rgba(20, 26, 33, 0.42),
+    0 0 0 1px rgba(255, 210, 31, 0.45);
+}
+
+.hero-portrait::before {
+  background: radial-gradient(circle at 72% 24%, rgba(255, 210, 31, 0.2), transparent 60%);
+}
+
+.hero-portrait::after {
+  background: linear-gradient(to top, rgba(44, 53, 64, 0.65) 0%, transparent 44%);
 }
 
 /* Classic fallback hides WebGL canvas and HUD */
@@ -157,21 +499,24 @@ html.has-webgl .scroll-progress {
   display: none;
 }
 
+/* ============================================
+   DIEGETIC HUD & HORIZONTAL PROGRESS RAIL
+   ============================================ */
 html.has-webgl .hud-layer {
   display: block;
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 90;
   pointer-events: none;
 }
 
 .hud-panel {
   pointer-events: auto;
-  background: rgba(23, 24, 27, 0.74);
+  background: rgba(220, 231, 240, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(236, 232, 225, 0.16);
-  color: var(--text, #ECE8E1);
+  border: 1px solid rgba(44, 53, 64, 0.2);
+  color: var(--bg, #2C3540);
   border-radius: 999px;
 }
 
@@ -182,8 +527,9 @@ html.has-webgl .hud-layer {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.45rem 0.9rem;
+  padding: 0.45rem 0.95rem;
   font-size: 0.7rem;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -193,19 +539,39 @@ html.has-webgl .hud-layer {
   opacity: 0.4;
 }
 
+.hud-journey-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.65rem;
+  transform: translateX(-50%);
+  width: clamp(140px, 24vw, 320px);
+  height: 4px;
+  background: rgba(220, 231, 240, 0.35);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hud-journey-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent, #FFD21F);
+  transition: width 0.08s linear;
+}
+
 .hud-skip {
   position: fixed;
   right: clamp(1rem, 3vw, 2.5rem);
   bottom: 1.25rem;
   padding: 0.45rem 0.95rem;
   font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.25s ease;
-}
-
-.hud-skip:hover {
-  border-color: var(--accent, #FF5A1F);
+  background: var(--accent, #FFD21F);
+  border-color: var(--bg, #2C3540);
+  color: var(--bg, #2C3540);
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
 .hud-skip.is-hidden {
@@ -221,7 +587,7 @@ html.has-webgl .hud-layer {
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
   pointer-events: auto;
 }
 
@@ -232,16 +598,17 @@ html.has-webgl .hud-layer {
   width: 28px;
   height: 24px;
   font-size: 0.62rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
-  color: rgba(236, 232, 225, 0.52);
-  border-right: 2px solid rgba(236, 232, 225, 0.2);
+  color: rgba(220, 231, 240, 0.72);
+  border-right: 2px solid rgba(220, 231, 240, 0.3);
   transition: color 0.25s ease, border-color 0.25s ease;
 }
 
 .hud-index-item:hover,
 .hud-index-item.active {
-  color: var(--text, #ECE8E1);
-  border-right-color: var(--accent, #FF5A1F);
+  color: var(--accent, #FFD21F);
+  border-right-color: var(--accent, #FFD21F);
 }
 
 /* Keyboard focus accessibility */
@@ -252,26 +619,34 @@ html.has-webgl .hud-layer {
 .social-link:focus-visible,
 .cert-link:focus-visible,
 .work-card-link:focus-visible {
-  outline: 2px solid var(--accent, #FF5A1F);
+  outline: 2px solid var(--accent, #FFD21F);
   outline-offset: 3px;
 }
 
-/* Mobile: solid translucent panels (no backdrop-filter) */
+/* Mobile: solid surfaces (no backdrop-filter) */
 @media (max-width: 767px) {
   html.has-webgl .hud-panel,
-  html.has-webgl .stat-item,
+  html.has-webgl .about-body,
+  html.has-webgl .stat,
+  html.has-webgl .big-stat,
   html.has-webgl .timeline-content,
   html.has-webgl .stack-group,
-  html.has-webgl .certifications,
   html.has-webgl .cp-card,
-  html.has-webgl .achievement-list,
-  html.has-webgl .work-card,
   html.has-webgl .section--contact .container {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background: rgba(23, 24, 27, 0.9);
+    background: var(--text, #DCE7F0);
   }
-  .hud-index {
+  html.has-webgl .certifications,
+  html.has-webgl .cp-source,
+  html.has-webgl .achievement-list,
+  html.has-webgl .work-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg, #2C3540);
+  }
+  .hud-index,
+  .hud-journey-bar {
     display: none;
   }
 }

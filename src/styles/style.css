@@ -1,6 +1,6 @@
 /* ============================================
    MELVIN JESSAN — PORTFOLIO 2026
-   Palette: Orange #F04E23 · Cream #F2EDE3 · Ink #0C0B0A
+   Palette: Storm Gray #2C3540 · Pale Sky #DCE7F0 · Sun Yellow #FFD21F
    Fonts: Anton (display) · Space Grotesk (body) · Instrument Serif (accent italic)
    ============================================ */
 
@@ -23,15 +23,15 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 
 /* --- Tokens --- */
 :root {
-  --orange: #F04E23;
-  --orange-deep: #C93A0F;
-  --cream: #F2EDE3;
-  --cream-dark: #E6DFD1;
-  --ink: #0C0B0A;
-  --ink-light: #1A1918;
-  --muted: rgba(12,11,10,.55);
-  --border: rgba(12,11,10,.12);
-  --hero-line: rgba(242,237,227,.16);
+  --orange: #FFD21F;
+  --orange-deep: #B8960E;
+  --cream: #DCE7F0;
+  --cream-dark: #CBD9E6;
+  --ink: #2C3540;
+  --ink-light: #36414F;
+  --muted: rgba(44,53,64,.74);
+  --border: rgba(44,53,64,.16);
+  --hero-line: rgba(220,231,240,.18);
   --nav-h: 4.2rem;
   --radius: 16px;
   --radius-lg: 28px;
@@ -450,49 +450,66 @@ html.is-loaded body { overflow: auto; }
 }
 .hero-contact {
   position: relative; flex-shrink: 0;
-  display: flex; align-items: center; gap: .75rem;
-  width: clamp(260px, 25vw, 350px);
-  padding: .8rem .9rem;
-  background: var(--ink); color: var(--cream);
-  transition: transform .35s var(--ease-out-expo);
+  display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+  min-width: clamp(270px, 26vw, 370px);
+  padding: .75rem .9rem .75rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(23, 24, 27, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(236, 232, 225, 0.16);
+  color: var(--cream);
+  transition: transform .35s var(--ease-out-expo), border-color .35s ease, box-shadow .35s ease;
 }
-.hero-contact:hover { transform: translateY(-5px); }
-.hero-contact-avatar {
-  width: 62px; height: 62px; flex-shrink: 0;
-  object-fit: cover; object-position: 50% 5%;
+.hero-contact:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 90, 31, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
 }
 .hero-contact-text {
-  display: flex; flex-direction: column; gap: .1rem; min-width: 0;
+  display: flex; flex-direction: column; gap: .22rem; min-width: 0;
 }
 .hero-contact-kicker {
-  display: flex; align-items: center; gap: .35rem;
-  font-size: .53rem; letter-spacing: .08em; text-transform: uppercase;
-  opacity: .6;
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .56rem; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(236, 232, 225, 0.68);
 }
 .hero-contact-kicker::before {
   content: ''; width: 5px; height: 5px; border-radius: 50%;
   background: #4ADE80; box-shadow: 0 0 6px rgba(74,222,128,.7);
+}
+.hero-contact-meta {
+  display: flex; align-items: baseline; gap: .55rem; flex-wrap: wrap;
 }
 .hero-contact-name {
   font-size: .92rem; font-weight: 600; letter-spacing: -.01em;
   white-space: nowrap;
 }
 .hero-contact-role {
-  font-size: .58rem; letter-spacing: .05em; text-transform: uppercase;
-  opacity: .5;
+  font-size: .58rem; letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(236, 232, 225, 0.56);
+}
+.hero-contact-action {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .42rem .75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 90, 31, 0.38);
+  background: rgba(255, 90, 31, 0.1);
+  font-size: .62rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--cream);
+  transition: background .3s ease, border-color .3s ease;
+}
+.hero-contact:hover .hero-contact-action {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--ink);
 }
 .hero-contact-arrow {
-  margin-left: auto; align-self: flex-end;
-  width: 30px; height: 30px; flex-shrink: 0;
-  display: grid; place-items: center;
-  background: var(--cream); color: var(--ink); font-size: .85rem;
+  display: inline-block;
+  font-size: .78rem;
   transition: transform .3s var(--ease-out-expo);
 }
 .hero-contact:hover .hero-contact-arrow { transform: translate(2px, -2px); }
-.hero-contact-spark {
-  position: absolute; top: .55rem; right: .65rem;
-  color: var(--orange); font-size: .65rem;
-}
 
 @media (max-width: 900px) {
   .section--hero {

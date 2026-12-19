@@ -162,11 +162,9 @@ export function createProjectUniverse() {
 
   projects.forEach((proj, i) => {
     const t = i / Math.max(1, count - 1);
-    const angle = i * 0.92 - 0.6;
-    const radius = 8.5 + (i % 2) * 2.4;
-    const x = Math.cos(angle) * radius;
-    const y = 14.5 + Math.sin(angle * 1.3) * 3.2;
-    const z = -26 - t * 28;
+    const x = 54 + t * 35;
+    const y = 1.6 + Math.sin(i * 1.15) * 2.1;
+    const z = -12 - (i % 2) * 3.5;
 
     const { container, wireMat, ptsMat } = buildKernelVisual(
       proj.slug,

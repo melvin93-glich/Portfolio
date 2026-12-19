@@ -4,7 +4,6 @@ import './styles/3d.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 
 import { THEME, applyThemeToDocument } from './config/theme.js';
 import { detectCapabilities } from './core/capability.js';
@@ -15,15 +14,21 @@ import { formatISTTime } from './fx/text.js';
 const $ = (s, p = document) => p.querySelector(s);
 const $$ = (s, p = document) => [...p.querySelectorAll(s)];
 
-// Apply centralized theme tokens and capability classes immediately
+// Apply centralized palette (#0F372B / #EFE7DA / #E8392B) and capability classes immediately
 applyThemeToDocument(document);
 const capabilities = detectCapabilities();
 const initialQuality = pickInitialQuality(capabilities);
 const prefersReduced = capabilities.prefersReducedMotion;
+const isDesktopHorizontal = !prefersReduced && window.innerWidth >= 768;
+
+if (isDesktopHorizontal) {
+  document.documentElement.classList.add('horizontal-mode');
+}
 
 const preloader = $('#preloader');
 const counterEl = $('.preloader-counter');
 const curtain = $('.preloader-curtain');
+const track = $('main#main');
 
 function runPreloader() {
   return new Promise(resolve => {
@@ -66,14 +71,14 @@ function runPreloader() {
     }
 
     function tick() {
-      displayProgress += (targetProgress - displayProgress) * 0.14;
-      if (allReady && targetProgress - displayProgress < 0.6) {
+      displayProgress += (targetProgress - displayProgress) * 0.16;
+      if (allReady && targetProgress - displayProgress < 0.8) {
         displayProgress = 100;
       }
       counterEl.textContent = Math.round(displayProgress);
 
       if (displayProgress >= 100 && allReady) {
-        gsap.to(curtain, { height: '100%', duration: 0.7, ease: 'power3.inOut', onComplete: resolve });
+        gsap.to(curtain, { height: '100%', duration: 0.65, ease: 'power3.inOut', onComplete: resolve });
       } else {
         requestAnimationFrame(tick);
       }
@@ -82,29 +87,61 @@ function runPreloader() {
   });
 }
 
-let lenis;
-function initLenis() {
-  if (prefersReduced) return;
-  lenis = new Lenis({
-    duration: 1.2,
-    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-  });
+function initHorizontalWheelAndKeyboard() {
+  if (!isDesktopHorizontal || !track) return;
 
-  // Single driver: GSAP ticker steps Lenis and syncs ScrollTrigger
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(time => lenis.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
+  // Map vertical mouse-wheel movement to horizontal scrolling, while preserving
+  // inner vertical scrolling inside tall sections (#work, #stack, etc.).
+  track.addEventListener(
+    'wheel',
+    e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // native trackpad horizontal
+
+      const section = e.target.closest('main#main > section.section');
+      if (section && section.scrollHeight > section.clientHeight + 2) {
+        const atTop = section.scrollTop <= 1;
+        const atBottom = section.scrollTop + section.clientHeight >= section.scrollHeight - 2;
+        if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) {
+          return; // allow natural vertical scroll inside the tall section first
+        }
+      }
+
+      e.preventDefault();
+      track.scrollLeft += e.deltaY * 1.15;
+    },
+    { passive: false }
+  );
+
+  // Keyboard ArrowLeft / ArrowRight navigation across sections
+  const sections = $$('main#main > section.section');
+  window.addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+
+    const probe = track.scrollLeft + track.clientWidth * 0.45;
+    let idx = 0;
+    for (let i = 0; i < sections.length; i++) {
+      if (sections[i].offsetLeft <= probe) idx = i;
+    }
+    const nextIdx = e.key === 'ArrowRight'
+      ? Math.min(sections.length - 1, idx + 1)
+      : Math.max(0, idx - 1);
+    scrollToTarget(sections[nextIdx]);
+  });
 }
 
 function scrollToTarget(target) {
   const el = typeof target === 'string' ? $(target) : target;
   if (!el) return;
-  if (lenis) {
-    lenis.scrollTo(el, { offset: 0, duration: 1.2 });
-  } else {
-    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+  if (isDesktopHorizontal && track && track.contains(el)) {
+    track.scrollTo({
+      left: el.offsetLeft,
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+    return;
   }
+  el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
 }
 
 function initCursor() {
@@ -162,7 +199,7 @@ function initCursor() {
     el.addEventListener('mouseenter', () => {
       ring.style.width = '52px';
       ring.style.height = '52px';
-      ring.style.borderColor = THEME.primary;
+      ring.style.borderColor = THEME.accent;
     });
     el.addEventListener('mouseleave', () => {
       ring.style.width = '';
@@ -227,19 +264,6 @@ function initNav() {
       }
     });
   });
-
-  const sections = ['#hero', '#about', '#work', '#journey', '#stack', '#achievements', '#contact'];
-  sections.forEach(id => {
-    const section = $(id);
-    if (!section) return;
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'top center',
-      end: 'bottom center',
-      onEnter: () => setActiveLink(id),
-      onEnterBack: () => setActiveLink(id),
-    });
-  });
 }
 
 function initScrollProgress() {
@@ -251,29 +275,6 @@ function initScrollProgress() {
   }, { passive: true });
 }
 
-function initReveals() {
-  if (prefersReduced) {
-    $$('[data-reveal]').forEach(el => el.classList.add('visible'));
-    return;
-  }
-  $$('[data-reveal]').filter(el => !el.closest('.section--hero')).forEach(el => {
-    gsap.fromTo(el,
-      { opacity: 0, y: 40 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
-      }
-    );
-  });
-}
-
 function initHeroParallax() {
   const artWrap = $('.hero-art-wrap');
   const portrait = $('.hero-portrait');
@@ -283,8 +284,8 @@ function initHeroParallax() {
   if (portrait) {
     gsap.fromTo(
       portrait,
-      { opacity: 0, y: 28, scale: 1.05 },
-      { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', delay: 0.15 }
+      { opacity: 0.25, y: 20, scale: 1.04 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: 'power3.out', delay: 0.1 }
     );
   }
 
@@ -294,13 +295,26 @@ function initHeroParallax() {
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     gsap.to(artWrap, {
-      x: nx * 18,
-      y: ny * 14,
+      x: nx * 16,
+      y: ny * 12,
       duration: 0.7,
       ease: 'power2.out',
       overwrite: 'auto',
     });
   }, { passive: true });
+}
+
+function initWorkTouchInteractions() {
+  if (!capabilities.isTouch) return;
+  const cards = $$('.work-card');
+  cards.forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('a')) return;
+      const wasActive = card.classList.contains('is-active');
+      cards.forEach(c => c.classList.remove('is-active'));
+      if (!wasActive) card.classList.add('is-active');
+    });
+  });
 }
 
 function initCounters() {
@@ -309,27 +323,8 @@ function initCounters() {
     const suffix = el.dataset.suffix || '';
     const numEl = el.querySelector('.stat-number, .big-stat-number');
     if (!numEl) return;
-    if (prefersReduced) {
-      numEl.textContent = target + suffix;
-      return;
-    }
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 85%',
-      onEnter: () => {
-        gsap.fromTo(numEl,
-          { innerText: 0 },
-          {
-            innerText: target,
-            duration: 2,
-            ease: 'power2.out',
-            snap: { innerText: 1 },
-            onUpdate: () => { numEl.textContent = Math.round(numEl.innerText) + suffix; },
-          }
-        );
-      },
-      once: true,
-    });
+    // Always display exact final numbers immediately in horizontal mode / reduced motion
+    numEl.textContent = target + suffix;
   });
 }
 
@@ -390,15 +385,20 @@ function initBackToTop() {
 function initHud(scrollDirector, getEngine) {
   const sceneEl = $('#hud-scene');
   const depthEl = $('#hud-depth');
+  const fillEl = $('#hud-journey-fill');
   const skipBtn = $('#hud-skip-intro');
   const indexLinks = $$('[data-scene-link]');
 
   scrollDirector.subscribe(state => {
+    const pct = Math.round(state.globalProgress * 100);
     if (sceneEl) sceneEl.textContent = `${state.sceneLabel} / ${state.sceneName.toUpperCase()}`;
-    if (depthEl) depthEl.textContent = `${Math.round(state.globalProgress * 100)}%`;
+    if (depthEl) depthEl.textContent = `${pct}%`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
     indexLinks.forEach(link => {
       link.classList.toggle('active', link.dataset.sceneLink === state.sceneId);
     });
+    const activeSection = scrollDirector.scenes[state.sceneIndex];
+    if (activeSection?.selector) setActiveLink(activeSection.selector);
   });
 
   if (skipBtn) {
@@ -408,19 +408,6 @@ function initHud(scrollDirector, getEngine) {
       skipBtn.classList.add('is-hidden');
     });
   }
-}
-
-function initWorkTouchInteractions() {
-  if (!capabilities.isTouch) return;
-  const cards = $$('.work-card');
-  cards.forEach(card => {
-    card.addEventListener('click', e => {
-      if (e.target.closest('a')) return;
-      const wasActive = card.classList.contains('is-active');
-      cards.forEach(c => c.classList.remove('is-active'));
-      if (!wasActive) card.classList.add('is-active');
-    });
-  });
 }
 
 async function init() {
@@ -435,11 +422,10 @@ async function init() {
     gsap.to(preloader, { opacity: 0, duration: 0.4, onComplete: () => preloader.remove() });
   }
 
-  initLenis();
+  initHorizontalWheelAndKeyboard();
   initCursor();
   initNav();
   initScrollProgress();
-  initReveals();
   initHeroParallax();
   initWorkTouchInteractions();
   initCounters();
@@ -448,20 +434,12 @@ async function init() {
   initBackToTop();
 
   const scrollDirector = new ScrollDirector();
-  scrollDirector.init();
+  scrollDirector.init({ horizontal: isDesktopHorizontal, track });
 
   let activeEngine = null;
   initHud(scrollDirector, () => activeEngine);
 
-  if (!prefersReduced) {
-    const heroItems = $$('.section--hero [data-reveal]');
-    gsap.fromTo(heroItems,
-      { opacity: 0, y: 30 },
-      { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1, delay: 0.2 }
-    );
-  }
-
-  // Lazy-load 3D world after first paint only when WebGL is enabled
+  // Lazy-load horizontal 3D Computational Universe after first paint
   if (capabilities.webgl) {
     const boot3D = async () => {
       const canvas = $('#webgl-canvas');
