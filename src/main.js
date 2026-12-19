@@ -4,6 +4,7 @@ import './styles/3d.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 
 import { THEME, applyThemeToDocument } from './config/theme.js';
 import { detectCapabilities } from './core/capability.js';
@@ -19,16 +20,10 @@ applyThemeToDocument(document);
 const capabilities = detectCapabilities();
 const initialQuality = pickInitialQuality(capabilities);
 const prefersReduced = capabilities.prefersReducedMotion;
-const isDesktopHorizontal = !prefersReduced && window.innerWidth >= 768;
-
-if (isDesktopHorizontal) {
-  document.documentElement.classList.add('horizontal-mode');
-}
 
 const preloader = $('#preloader');
 const counterEl = $('.preloader-counter');
 const curtain = $('.preloader-curtain');
-const track = $('main#main');
 
 function runPreloader() {
   return new Promise(resolve => {
@@ -87,58 +82,47 @@ function runPreloader() {
   });
 }
 
-function initHorizontalWheelAndKeyboard() {
-  if (!isDesktopHorizontal || !track) return;
+let lenis;
+function initLenis() {
+  if (prefersReduced) return;
+  lenis = new Lenis({
+    duration: 1.15,
+    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+  });
 
-  // Map vertical mouse-wheel movement to horizontal scrolling, while preserving
-  // inner vertical scrolling inside tall sections (#work, #stack, etc.).
-  track.addEventListener(
-    'wheel',
-    e => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // native trackpad horizontal
+  // Single driver: GSAP ticker steps Lenis and syncs ScrollTrigger
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(time => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
 
-      const section = e.target.closest('main#main > section.section');
-      if (section && section.scrollHeight > section.clientHeight + 2) {
-        const atTop = section.scrollTop <= 1;
-        const atBottom = section.scrollTop + section.clientHeight >= section.scrollHeight - 2;
-        if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) {
-          return; // allow natural vertical scroll inside the tall section first
-        }
+function initScrollReveals() {
+  if (prefersReduced) return;
+  $$('[data-reveal]').filter(el => !el.closest('.section--hero')).forEach(el => {
+    gsap.fromTo(
+      el,
+      { y: 28, opacity: 0.92 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.75,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 90%',
+          toggleActions: 'play none none reverse',
+        },
       }
-
-      e.preventDefault();
-      track.scrollLeft += e.deltaY * 1.15;
-    },
-    { passive: false }
-  );
-
-  // Keyboard ArrowLeft / ArrowRight navigation across sections
-  const sections = $$('main#main > section.section');
-  window.addEventListener('keydown', e => {
-    if (e.target.matches('input, textarea, select')) return;
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-
-    const probe = track.scrollLeft + track.clientWidth * 0.45;
-    let idx = 0;
-    for (let i = 0; i < sections.length; i++) {
-      if (sections[i].offsetLeft <= probe) idx = i;
-    }
-    const nextIdx = e.key === 'ArrowRight'
-      ? Math.min(sections.length - 1, idx + 1)
-      : Math.max(0, idx - 1);
-    scrollToTarget(sections[nextIdx]);
+    );
   });
 }
 
 function scrollToTarget(target) {
   const el = typeof target === 'string' ? $(target) : target;
   if (!el) return;
-  if (isDesktopHorizontal && track && track.contains(el)) {
-    track.scrollTo({
-      left: el.offsetLeft,
-      behavior: prefersReduced ? 'auto' : 'smooth',
-    });
+  if (lenis) {
+    lenis.scrollTo(el, { offset: 0, duration: 1.1 });
     return;
   }
   el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
@@ -304,6 +288,94 @@ function initHeroParallax() {
   }, { passive: true });
 }
 
+const MIND_DATA = {
+  ml: {
+    badge: 'SUPERVISED / UNSUPERVISED',
+    title: 'Machine Learning',
+    desc: 'Turning structured features into reliable predictions through clean preprocessing, model selection, and iterative evaluation.',
+    steps: ['Raw Data', 'Feature Eng.', 'Model Training', 'Evaluation'],
+    highlight: 2,
+  },
+  dl: {
+    badge: 'DEEP ARCHITECTURES',
+    title: 'Deep Learning',
+    desc: 'Layered neural representations that learn hierarchical patterns automatically across large, complex datasets.',
+    steps: ['Input Tensor', 'Hidden Layers', 'Backprop', 'Inference'],
+    highlight: 1,
+  },
+  cv: {
+    badge: 'VISUAL PERCEPTION',
+    title: 'Computer Vision',
+    desc: 'Extracting structure and meaning from images and video using OCR, feature maps, and object-level detection.',
+    steps: ['Image Input', 'Feature Maps', 'Detection', 'Post-Process'],
+    highlight: 2,
+  },
+  nlp: {
+    badge: 'LANGUAGE MODELS',
+    title: 'Natural Language Processing',
+    desc: 'Tokenization, semantic embeddings, and transformer attention to turn human language into actionable computation.',
+    steps: ['Tokenize', 'Embeddings', 'Self-Attention', 'Response'],
+    highlight: 2,
+  },
+  rag: {
+    badge: 'GROUNDED GENERATION',
+    title: 'Retrieval-Augmented Generation',
+    desc: 'Pairing vector similarity search with language models so answers stay anchored in verifiable domain knowledge.',
+    steps: ['Query Embed', 'Vector Search', 'Context Pack', 'LLM Output'],
+    highlight: 1,
+  },
+  agents: {
+    badge: 'ORCHESTRATION',
+    title: 'Agentic AI',
+    desc: 'Multi-step workflows where reasoning models coordinate tools, state, and checks to complete real engineering tasks.',
+    steps: ['Goal Parse', 'Tool Select', 'Execute', 'Verify'],
+    highlight: 1,
+  },
+  data: {
+    badge: 'ANALYTICS',
+    title: 'Data Science',
+    desc: 'Cleaning messy datasets, modeling key KPIs, and communicating trends through clear, decision-ready visualizations.',
+    steps: ['Ingest CSV', 'Clean & Model', 'Analyze', 'Dashboard'],
+    highlight: 3,
+  },
+};
+
+function initMindExplorer() {
+  const tabs = $$('[data-mind-tab]');
+  if (!tabs.length) return;
+  const badgeEl = $('#mind-badge');
+  const titleEl = $('#mind-title');
+  const descEl = $('#mind-desc');
+  const flowEl = $('#mind-flow');
+
+  function activate(key) {
+    const item = MIND_DATA[key];
+    if (!item) return;
+    tabs.forEach(t => {
+      const active = t.dataset.mindTab === key;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', active);
+    });
+    if (badgeEl) badgeEl.textContent = item.badge;
+    if (titleEl) titleEl.textContent = item.title;
+    if (descEl) descEl.textContent = item.desc;
+    if (flowEl) {
+      flowEl.innerHTML = item.steps
+        .map((label, idx) => {
+          const stepCls = idx === item.highlight ? 'mind-step is-highlight' : 'mind-step';
+          const num = String(idx + 1).padStart(2, '0');
+          const arrow = idx < item.steps.length - 1 ? '<div class="mind-arrow" aria-hidden="true">&rarr;</div>' : '';
+          return `<div class="${stepCls}"><span>${num}</span><strong>${label}</strong></div>${arrow}`;
+        })
+        .join('');
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => activate(tab.dataset.mindTab));
+  });
+}
+
 function initWorkTouchInteractions() {
   if (!capabilities.isTouch) return;
   const cards = $$('.work-card');
@@ -422,11 +494,13 @@ async function init() {
     gsap.to(preloader, { opacity: 0, duration: 0.4, onComplete: () => preloader.remove() });
   }
 
-  initHorizontalWheelAndKeyboard();
+  initLenis();
   initCursor();
   initNav();
   initScrollProgress();
+  initScrollReveals();
   initHeroParallax();
+  initMindExplorer();
   initWorkTouchInteractions();
   initCounters();
   initCopyEmail();
@@ -434,7 +508,7 @@ async function init() {
   initBackToTop();
 
   const scrollDirector = new ScrollDirector();
-  scrollDirector.init({ horizontal: isDesktopHorizontal, track });
+  scrollDirector.init({ horizontal: false });
 
   let activeEngine = null;
   initHud(scrollDirector, () => activeEngine);

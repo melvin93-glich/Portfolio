@@ -38,14 +38,16 @@
     </div>
     <div class="hud-journey-bar" aria-hidden="true"><div class="hud-journey-fill" id="hud-journey-fill"></div></div>
     <button type="button" class="hud-panel hud-skip" id="hud-skip-intro">Skip intro</button>
-    <nav class="hud-index" aria-label="Scene index">
-      <a href="#hero" class="hud-index-item active" data-scene-link="01-city" aria-label="Scene 01: Introduction"><span>01</span></a>
-      <a href="#about" class="hud-index-item" data-scene-link="02-about" aria-label="Scene 02: AI &amp; Vision"><span>02</span></a>
-      <a href="#work" class="hud-index-item" data-scene-link="03-projects" aria-label="Scene 03: Projects"><span>03</span></a>
-      <a href="#journey" class="hud-index-item" data-scene-link="04-journey" aria-label="Scene 04: Experience"><span>04</span></a>
-      <a href="#stack" class="hud-index-item" data-scene-link="05-neural" aria-label="Scene 05: Technology"><span>05</span></a>
-      <a href="#achievements" class="hud-index-item" data-scene-link="06-achievements" aria-label="Scene 06: Achievements"><span>06</span></a>
-      <a href="#contact" class="hud-index-item" data-scene-link="07-contact" aria-label="Scene 07: Contact"><span>07</span></a>
+    <nav class="hud-index" aria-label="Chapter index">
+      <a href="#hero" class="hud-index-item active" data-scene-link="01-city" aria-label="Chapter 01: Who Am I"><span>01</span></a>
+      <a href="#about" class="hud-index-item" data-scene-link="02-about" aria-label="Chapter 02: About"><span>02</span></a>
+      <a href="#work" class="hud-index-item" data-scene-link="03-projects" aria-label="Chapter 03: Project Lab"><span>03</span></a>
+      <a href="#mind" class="hud-index-item" data-scene-link="04-mind" aria-label="Chapter 04: Inside My Mind"><span>04</span></a>
+      <a href="#journey" class="hud-index-item" data-scene-link="05-journey" aria-label="Chapter 05: Journey &amp; Experience"><span>05</span></a>
+      <a href="#stack" class="hud-index-item" data-scene-link="06-neural" aria-label="Chapter 06: Technology Universe"><span>06</span></a>
+      <a href="#achievements" class="hud-index-item" data-scene-link="07-achievements" aria-label="Chapter 07: Achievements"><span>07</span></a>
+      <a href="#beyond" class="hud-index-item" data-scene-link="08-beyond" aria-label="Chapter 08: Beyond The Code"><span>08</span></a>
+      <a href="#contact" class="hud-index-item" data-scene-link="09-contact" aria-label="Chapter 09: Let's Connect"><span>09</span></a>
     </nav>
   </aside>
 
@@ -116,29 +118,13 @@
       </div>
 
       <div class="hero-intro" data-reveal>
-        <p class="hero-eyebrow">AI &amp; ML Engineer &mdash; Full-Stack Developer</p>
+        <p class="hero-eyebrow">AI &amp; ML Engineer | Full-Stack Developer</p>
         <p class="hero-tagline">I build AI-powered products that feel simple, sharp, and genuinely useful.</p>
         <div class="hero-links">
           <a href="#work" data-cursor="view">Explore work <span aria-hidden="true">&#8599;</span></a>
           <a href="assets/melvin-jessan-resume.pdf" download>R&eacute;sum&eacute; <span aria-hidden="true">&#8595;</span></a>
         </div>
       </div>
-
-      <a class="hero-feature" href="#work" data-reveal data-cursor="view" aria-label="View selected work, starting with AIRA">
-        <span class="hero-feature-media" aria-hidden="true">
-          <span class="mini-app">
-            <span class="mini-app-top"><span class="mini-app-dot"></span>AIRA</span>
-            <span class="mini-app-line"></span>
-            <span class="mini-app-line mini-app-line--short"></span>
-            <span class="mini-app-bubble"></span>
-            <span class="mini-app-bubble mini-app-bubble--alt"></span>
-          </span>
-        </span>
-        <span class="hero-feature-meta">
-          <span class="hero-feature-name"><span class="spark">&#10035;</span> AIRA</span>
-          <span class="hero-feature-tag">/ AI &middot; ML</span>
-        </span>
-      </a>
 
       <div class="hero-bottom">
         <div class="hero-title-block" data-reveal>
@@ -385,8 +371,43 @@
       </div>
     </section>
 
+    <!-- Inside My Mind (Chapter 04) -->
+    <section id="mind" class="section section--mind" data-scene="04-mind">
+      <div class="container">
+        <p class="section-label" data-reveal>04 &mdash; INSIDE MY MIND</p>
+        <h2 class="section-heading" data-reveal>How I think about <em>intelligent systems.</em></h2>
+        <div class="mind-explorer" data-reveal>
+          <div class="mind-tabs" role="tablist" aria-label="AI and ML disciplines">
+            <button type="button" class="mind-tab is-active" role="tab" aria-selected="true" data-mind-tab="ml">Machine Learning</button>
+            <button type="button" class="mind-tab" role="tab" aria-selected="false" data-mind-tab="dl">Deep Learning</button>
+            <button type="button" class="mind-tab" role="tab" aria-selected="false" data-mind-tab="cv">Computer Vision</button>
+            <button type="button" class="mind-tab" role="tab" aria-selected="false" data-mind-tab="nlp">NLP</button>
+            <button type="button" class="mind-tab" role="tab" aria-selected="false" data-mind-tab="rag">RAG Systems</button>
+            <button type="button" class="mind-tab" role="tab" aria-selected="false" data-mind-tab="agents">Agentic AI</button>
+            <button type="button" class="mind-tab" role="tab" aria-selected="false" data-mind-tab="data">Data Science</button>
+          </div>
+          <div class="mind-panel" id="mind-panel" role="tabpanel" aria-live="polite">
+            <div class="mind-panel-header">
+              <span class="mind-badge" id="mind-badge">PIPELINE</span>
+              <h3 id="mind-title">Machine Learning</h3>
+            </div>
+            <p class="mind-desc" id="mind-desc">Turning structured features into reliable predictions through clean preprocessing, model selection, and iterative evaluation.</p>
+            <div class="mind-flow" id="mind-flow">
+              <div class="mind-step"><span>01</span><strong>Raw Data</strong></div>
+              <div class="mind-arrow" aria-hidden="true">&rarr;</div>
+              <div class="mind-step"><span>02</span><strong>Feature Eng.</strong></div>
+              <div class="mind-arrow" aria-hidden="true">&rarr;</div>
+              <div class="mind-step is-highlight"><span>03</span><strong>Model Training</strong></div>
+              <div class="mind-arrow" aria-hidden="true">&rarr;</div>
+              <div class="mind-step"><span>04</span><strong>Evaluation</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Journey -->
-    <section id="journey" class="section section--journey" data-scene="04-journey">
+    <section id="journey" class="section section--journey" data-scene="05-journey">
       <div class="container">
         <p class="section-label" data-reveal>03 &mdash; EXPERIENCE &amp; EDUCATION</p>
         <h2 class="section-heading" data-reveal>The journey so far.</h2>
@@ -415,7 +436,7 @@
     </section>
 
     <!-- Stack -->
-    <section id="stack" class="section section--stack" data-scene="05-neural">
+    <section id="stack" class="section section--stack" data-scene="06-neural">
       <div class="container">
         <p class="section-label" data-reveal>04 &mdash; STACK</p>
         <h2 class="section-heading" data-reveal>Tools I reach for.</h2>
@@ -484,7 +505,7 @@
     </section>
 
     <!-- Achievements -->
-    <section id="achievements" class="section section--achievements" data-scene="06-achievements">
+    <section id="achievements" class="section section--achievements" data-scene="07-achievements">
       <div class="container">
         <p class="section-label section-label--dark" data-reveal>05 &mdash; MILESTONES</p>
         <h2 class="section-heading section-heading--dark" data-reveal>Proof of work.</h2>
@@ -562,8 +583,38 @@
       </div>
     </section>
 
+    <!-- Beyond The Code (Chapter 08) -->
+    <section id="beyond" class="section section--beyond" data-scene="08-beyond">
+      <div class="container">
+        <p class="section-label" data-reveal>08 &mdash; BEYOND THE CODE</p>
+        <h2 class="section-heading" data-reveal>Curiosity that keeps the <em>engine running.</em></h2>
+        <div class="beyond-grid" data-reveal>
+          <article class="beyond-card">
+            <span class="beyond-index">01</span>
+            <h3>Continuous Learning</h3>
+            <p>Exploring new concepts across machine learning, deep learning, algorithms, and full-stack engineering every week.</p>
+          </article>
+          <article class="beyond-card">
+            <span class="beyond-index">02</span>
+            <h3>Building Useful Products</h3>
+            <p>Turning ideas into practical software that simplifies real workflows instead of stopping at prototypes.</p>
+          </article>
+          <article class="beyond-card">
+            <span class="beyond-index">03</span>
+            <h3>Problem Solving</h3>
+            <p>Sharpening algorithmic thinking through regular competitive programming and structured debugging.</p>
+          </article>
+          <article class="beyond-card">
+            <span class="beyond-index">04</span>
+            <h3>AI Experimentation</h3>
+            <p>Testing retrieval pipelines, multimodal workflows, and agentic patterns to understand where AI genuinely helps.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Contact -->
-    <section id="contact" class="section section--contact" data-scene="07-contact">
+    <section id="contact" class="section section--contact" data-scene="09-contact">
       <div class="container container--wide">
         <p class="section-label section-label--dark" data-reveal>06 &mdash; CONTACT</p>
         <h2 class="contact-heading" data-reveal>

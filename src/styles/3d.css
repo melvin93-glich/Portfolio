@@ -55,70 +55,37 @@ body {
 }
 
 /* ============================================
-   HORIZONTAL CINEMATIC SCROLLING (DESKTOP)
+   NATIVE VERTICAL SCROLLING (CINEMATIC OVERLAYS)
    ============================================ */
-@media (min-width: 768px) {
-  html.horizontal-mode,
-  html.horizontal-mode body {
-    height: 100dvh;
-    overflow: hidden;
-  }
+html,
+body {
+  overflow-x: hidden;
+}
 
-  html.horizontal-mode main#main {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    width: 100vw;
-    height: 100dvh;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
+main#main {
+  position: relative;
+  z-index: 2;
+}
 
-  html.horizontal-mode main#main::-webkit-scrollbar {
-    display: none;
-  }
+main#main > section.section {
+  position: relative;
+  z-index: 2;
+}
 
-  html.horizontal-mode main#main > section.section {
-    flex: 0 0 100vw;
-    width: 100vw;
-    height: 100dvh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-top: calc(var(--nav-h) + 1.5rem);
-    padding-bottom: 5.5rem;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 210, 31, 0.55) rgba(44, 53, 64, 0.35);
-  }
+.section--hero {
+  min-height: 100dvh;
+}
 
-  html.horizontal-mode .ticker {
-    display: none;
-  }
+.hero-bottom {
+  padding-bottom: clamp(4.25rem, 8.5vh, 5.5rem);
+}
 
-  html.horizontal-mode .section--hero {
-    overflow: hidden;
-    padding-top: var(--nav-h);
-    padding-bottom: 0;
-  }
-
-  html.horizontal-mode .hero-bottom {
-    padding-bottom: clamp(4.25rem, 8.5vh, 5.5rem);
-  }
-
-  html.horizontal-mode .footer {
-    flex: 0 0 320px;
-    width: 320px;
-    height: 100dvh;
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: 5rem;
-    background: var(--text, #DCE7F0);
-    color: var(--bg, #2C3540);
-    border-left: 1px solid rgba(44, 53, 64, 0.16);
-  }
+.footer {
+  position: relative;
+  z-index: 2;
+  background: var(--text, #DCE7F0);
+  color: var(--bg, #2C3540);
+  border-top: 1px solid rgba(44, 53, 64, 0.14);
 }
 
 /* ============================================
@@ -150,7 +117,6 @@ html.has-webgl .section--hero::after {
 
 .hero-bottom,
 .hero-intro,
-.hero-feature,
 .section .container {
   position: relative;
   z-index: 6;
@@ -621,6 +587,194 @@ html.has-webgl .hud-layer {
 .work-card-link:focus-visible {
   outline: 2px solid var(--accent, #FFD21F);
   outline-offset: 3px;
+}
+
+/* ============================================
+   CHAPTER 04: INSIDE MY MIND (AI/ML PIPELINE)
+   ============================================ */
+.section--mind,
+.section--beyond {
+  padding: clamp(4.5rem, 8vw, 7rem) 0;
+}
+
+.mind-explorer {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.mind-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.mind-tab {
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(44, 53, 64, 0.85);
+  color: var(--text, #DCE7F0);
+  border: 1px solid rgba(220, 231, 240, 0.24);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.mind-tab:hover {
+  border-color: var(--accent, #FFD21F);
+  transform: translateY(-1px);
+}
+
+.mind-tab.is-active {
+  background: var(--accent, #FFD21F);
+  color: var(--bg, #2C3540);
+  border-color: var(--accent, #FFD21F);
+}
+
+.mind-panel {
+  background: rgba(220, 231, 240, 0.96);
+  color: var(--bg, #2C3540);
+  border: 1px solid rgba(44, 53, 64, 0.16);
+  border-left: 4px solid var(--accent, #FFD21F);
+  border-radius: var(--radius);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  box-shadow: 0 20px 48px rgba(20, 26, 33, 0.28);
+}
+
+.mind-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.mind-badge {
+  display: inline-block;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: var(--bg, #2C3540);
+  color: var(--accent, #FFD21F);
+}
+
+.mind-panel-header h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--bg, #2C3540);
+}
+
+.mind-desc {
+  max-width: 68ch;
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  line-height: 1.7;
+  color: rgba(44, 53, 64, 0.88);
+  margin-bottom: 1.75rem;
+}
+
+.mind-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mind-step {
+  flex: 1 1 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: var(--bg, #2C3540);
+  color: var(--text, #DCE7F0);
+  border: 1px solid rgba(44, 53, 64, 0.2);
+}
+
+.mind-step span {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: rgba(220, 231, 240, 0.65);
+}
+
+.mind-step strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.mind-step.is-highlight {
+  background: var(--accent, #FFD21F);
+  color: var(--bg, #2C3540);
+  border-color: var(--bg, #2C3540);
+}
+
+.mind-step.is-highlight span {
+  color: rgba(44, 53, 64, 0.72);
+}
+
+.mind-arrow {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--bg, #2C3540);
+}
+
+/* ============================================
+   CHAPTER 08: BEYOND THE CODE
+   ============================================ */
+.beyond-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.35rem;
+  margin-top: 2rem;
+}
+
+.beyond-card {
+  background: rgba(220, 231, 240, 0.95);
+  color: var(--bg, #2C3540);
+  border: 1px solid rgba(44, 53, 64, 0.15);
+  border-top: 3px solid var(--accent, #FFD21F);
+  border-radius: var(--radius);
+  padding: clamp(1.35rem, 2.2vw, 1.9rem);
+  box-shadow: 0 14px 36px rgba(20, 26, 33, 0.24);
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease;
+}
+
+.beyond-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(20, 26, 33, 0.32);
+}
+
+.beyond-index {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.04em;
+  color: var(--accent, #FFD21F);
+  background: var(--bg, #2C3540);
+  padding: 0.08rem 0.5rem;
+  border-radius: 6px;
+  margin-bottom: 0.85rem;
+}
+
+.beyond-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 0.55rem;
+  color: var(--bg, #2C3540);
+}
+
+.beyond-card p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(44, 53, 64, 0.84);
 }
 
 /* Mobile: solid surfaces (no backdrop-filter) */

@@ -1,13 +1,15 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export const SCENE_META = [
-  { id: '01-city', index: '01', name: 'CPU & Kernel', selector: '#hero' },
+  { id: '01-city', index: '01', name: 'Who Am I', selector: '#hero' },
   { id: '02-about', index: '02', name: 'AI & Vision', selector: '#about' },
-  { id: '03-projects', index: '03', name: 'Project Engine', selector: '#work' },
-  { id: '04-journey', index: '04', name: 'Experience', selector: '#journey' },
-  { id: '05-neural', index: '05', name: 'Neural Core', selector: '#stack' },
-  { id: '06-achievements', index: '06', name: 'Algorithms', selector: '#achievements' },
-  { id: '07-contact', index: '07', name: 'Output Signal', selector: '#contact' },
+  { id: '03-projects', index: '03', name: 'Project Lab', selector: '#work' },
+  { id: '04-mind', index: '04', name: 'Inside My Mind', selector: '#mind' },
+  { id: '05-journey', index: '05', name: 'Experience', selector: '#journey' },
+  { id: '06-neural', index: '06', name: 'Tech Universe', selector: '#stack' },
+  { id: '07-achievements', index: '07', name: 'Achievements', selector: '#achievements' },
+  { id: '08-beyond', index: '08', name: 'Beyond Code', selector: '#beyond' },
+  { id: '09-contact', index: '09', name: "Let's Connect", selector: '#contact' },
 ];
 
 /**

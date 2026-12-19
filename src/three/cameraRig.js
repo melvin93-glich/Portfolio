@@ -1,36 +1,41 @@
 import * as THREE from 'three';
 
 /**
- * Horizontal left-to-right spline camera rig spanning Scenes 01–07 along +X.
+ * Vertical-scroll-driven cinematic 3D camera rig flying through the
+ * computational universe with smooth Z-depth zoom, X/Y glide, and pointer sway.
  */
 export class CameraRig {
   constructor(camera) {
     this.camera = camera;
 
     this.positionCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 1.8, 12),    // 01 CPU & Kernel
-      new THREE.Vector3(24, 2.2, 11),   // 02 GPU & About
-      new THREE.Vector3(56, 2.4, 10),   // 03 Project Engine (start)
-      new THREE.Vector3(82, 2.0, 10),   // 03 Project Engine (end)
-      new THREE.Vector3(106, 2.2, 11),  // 04 Git Pipeline & Experience
-      new THREE.Vector3(132, 1.8, 11),  // 05 Neural Core
-      new THREE.Vector3(154, 1.8, 12),  // 06 Algorithm Tree
-      new THREE.Vector3(178, 1.6, 11),  // 07 Output Signal
+      new THREE.Vector3(2, 2.2, 16),     // 01 Hero / CPU & Kernel
+      new THREE.Vector3(27, 2.6, 13),    // 02 About / Transformer Attention
+      new THREE.Vector3(56, 2.8, 12),    // 03 Project Lab (entry)
+      new THREE.Vector3(82, 1.8, 11),    // 03 Project Lab (exit)
+      new THREE.Vector3(98, 2.6, 13),    // 04 Inside My Mind
+      new THREE.Vector3(106, 2.0, 12),   // 05 Experience / Git Pipeline
+      new THREE.Vector3(132, 1.8, 12),   // 06 Technology / Neural Core
+      new THREE.Vector3(154, 1.8, 13),   // 07 Achievements / Algorithm Tree
+      new THREE.Vector3(168, 2.4, 14),   // 08 Beyond The Code
+      new THREE.Vector3(178, 1.6, 11),   // 09 Contact / Output Signal
     ]);
 
     this.lookAtCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(4, 0.2, -12),
-      new THREE.Vector3(27, 0.6, -14),
+      new THREE.Vector3(5, 0.0, -12),
+      new THREE.Vector3(31, 0.8, -15),
       new THREE.Vector3(60, 1.4, -12),
       new THREE.Vector3(84, 1.4, -12),
+      new THREE.Vector3(100, 1.0, -14),
       new THREE.Vector3(106, 0.4, -13),
       new THREE.Vector3(132, 0.8, -12),
       new THREE.Vector3(154, 0.4, -13),
+      new THREE.Vector3(168, 0.6, -12),
       new THREE.Vector3(178, 0.8, -12),
     ]);
 
-    this.introStartPos = new THREE.Vector3(-12, 14, 28);
-    this.introStartLook = new THREE.Vector3(5, -0.5, -12);
+    this.introStartPos = new THREE.Vector3(0, 14, 30);
+    this.introStartLook = new THREE.Vector3(5.5, -0.4, -12);
     this.introDuration = 3.2;
     this.introElapsed = 0;
     this.introComplete = false;
@@ -71,7 +76,7 @@ export class CameraRig {
       return;
     }
 
-    const damp = 1 - Math.exp(-6.0 * dt);
+    const damp = 1 - Math.exp(-5.5 * dt);
     this.currentT = THREE.MathUtils.lerp(this.currentT, this.targetT, damp);
 
     this.positionCurve.getPointAt(this.currentT, this._pos);
